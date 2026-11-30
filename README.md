@@ -11,13 +11,14 @@ Entry for **GitHub Game Off 2026** (theme: **SHIFT**): you work the night shift 
 ## What this repository contains
 
 The game's source code: HTML, CSS and JavaScript, no engine and no build step. `index.html` is the only entry point
-(this build opens the two-night version submitted to the jam).
+(Monday, Tuesday and Wednesday).
 
 ## What it does not contain
 
 Art (Mia, the room, the stalker, the props), music, sound effects and Mia's voice are **not included**.
 In the game they live in `assets/`, `v2/**/*.png|jpg` and the generated data files
-`js/art.js`, `js/art-gaze.js`, `js/musicdata.js`, `js/sfxdata.js`, `js/vox.js`.
+`js/art.js`, `js/art-gaze.js`, `js/musicdata.js`, `js/sfxdata.js`, `js/sfx6.js`, `js/vox.js`,
+`js/mia-voice-bank.js`, `js/mia-lines.js` and `js/mia-mumble.js`.
 The game will not start from this repository on its own — please play it on itch.io.
 
 ## License

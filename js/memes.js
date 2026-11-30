@@ -18,7 +18,7 @@ const MEME={
       ban:['F in chat','mod got him','ratio + banned','W mod','one less npc'],
       end:['we\'re so back','we survived','W night','67 see u tomorrow']}};
 const MEME_NIGHTS=['mon','tue','wed','thu','fri','sat'];
-function memeOk(near){
+function memeOk(near){ if(typeof chapHold==='function'&&chapHold()) return false;   /* 24.11: the chat stands still while a task points at a message */
   if(!S||!S.running||S.over) return false;
   if(typeof FIN!=='undefined'&&FIN.active) return false;
   const N=S.night||{}; if(!N.endless && MEME_NIGHTS.indexOf(N.key)<0) return false;

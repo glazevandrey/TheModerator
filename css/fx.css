@@ -1,0 +1,72 @@
+/* THE MODERATOR — interface juice (26.11, jam blocks 3-4). Classes are set by js/fx.js. */
+
+/* 12. snapshot */
+#video .fx-flash{position:absolute;inset:0;z-index:40;pointer-events:none;background:#fff;animation:fxFlash .5s ease-out forwards}
+@keyframes fxFlash{0%{opacity:.95}100%{opacity:0}}
+#video .fx-pol{position:absolute;z-index:60;width:200px;height:118px;padding:7px 7px 16px;background:#f4efe6;border-radius:3px;box-shadow:0 8px 24px #000c;pointer-events:none;box-sizing:content-box}
+#video .fx-pol canvas{display:block;width:100%;height:100%;object-fit:cover}
+#video .fx-pol img{display:block;width:100%;height:100%;object-fit:cover;background:#111}
+#stage #lcClips.fx-hop{animation:fxHop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fxHop{0%{transform:none}35%{transform:translateY(-9px) scale(1.12)}70%{transform:translateY(1px) scale(.97)}100%{transform:none}}
+#stage #lcClips b.fx-tick{animation:fxTick .42s ease-out}
+@keyframes fxTick{0%{transform:scale(1)}40%{transform:scale(1.55);background:#fff;color:#2a1d10}100%{transform:scale(1)}}
+
+/* 13. ban */
+#stage #chatlist .msg.fx-banning{position:relative;animation:fxBanRow .48s ease-out forwards}
+@keyframes fxBanRow{0%{background:#c8404a00}25%{background:#c8404a55}100%{background:#c8404a2e}}
+#stage #chatlist .msg.fx-banning>*:not(.fx-stamp){opacity:.45;transition:opacity .2s}
+#stage #chatlist .msg .fx-stamp{position:absolute;left:50%;top:50%;z-index:3;padding:3px 14px;border:3px solid #ff5a5f;border-radius:6px;color:#ff5a5f;
+  font:900 22px/1 "Rubik",system-ui;letter-spacing:.14em;transform:translate(-50%,-50%) rotate(-8deg);background:#1a0c10cc;pointer-events:none;
+  animation:fxStamp .3s cubic-bezier(.2,1.8,.5,1) both}
+@keyframes fxStamp{0%{transform:translate(-50%,-50%) rotate(-8deg) scale(2.4);opacity:0}100%{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:1}}
+#stage #chatlist .msg.fx-out{overflow:hidden;transition:max-height .38s ease,opacity .32s ease,transform .38s ease,padding .38s ease,margin .38s ease;max-height:0!important;opacity:0;transform:translateX(40px);padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}
+#stage #chatlist .msg.fx-gone{display:none!important}
+#stage #lcTox{position:relative}
+#stage #lcTox.fx-drop b{animation:fxDrop .85s ease-out}
+@keyframes fxDrop{0%{color:#8fe6bd;transform:scale(1.35)}100%{transform:none}}
+#stage #lcTox .fx-minus{position:absolute;right:0;top:-6px;font:800 14px "Nunito",system-ui;font-style:normal;color:#8fe6bd;pointer-events:none;animation:fxMinus 1s ease-out forwards}
+@keyframes fxMinus{0%{opacity:0;transform:translateY(4px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+
+/* 14. lamp: BRIGHT flicker + warm card; overheat pop + sparks; cooling */
+html.lvC #stage#stage#stage .lamp.fx-warm{outline:1px solid #f3c96a55;outline-offset:-3px;border-radius:10px;background-image:radial-gradient(ellipse at 50% 100%,#f3c96a14,transparent 70%)!important}
+html.lvC #stage#stage#stage .lamp.fx-on .modes .mk.on{animation:fxFil .85s steps(1,end)}
+@keyframes fxFil{0%{filter:brightness(.5)}12%{filter:brightness(1.4)}20%{filter:brightness(.7)}32%{filter:brightness(1.25)}45%{filter:brightness(.9)}60%,100%{filter:none}}
+html.lvC #stage#stage#stage .lamp{position:relative}
+html.lvC #stage#stage#stage .lamp.fx-pop{animation:fxPop .6s ease-out}
+@keyframes fxPop{0%{transform:none;filter:brightness(2.2)}15%{transform:translate(-3px,1px)}30%{transform:translate(3px,-1px);filter:brightness(.6)}45%{transform:translate(-2px,0);filter:brightness(1.6)}60%{transform:translate(1px,0);filter:brightness(.7)}100%{transform:none;filter:none}}
+.lamp .fx-sparks{position:absolute;left:24%;bottom:18px;width:0;height:0;pointer-events:none;z-index:5}
+.lamp .fx-sparks i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe29a;box-shadow:0 0 6px #ffb54a,0 0 2px #fff;animation:fxSpark .7s ease-out both}
+@keyframes fxSpark{0%{transform:translate(0,0) scale(1.3);opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) scale(.2);opacity:0}}
+html.lvC #stage#stage#stage .lamp.fx-cool{background:linear-gradient(180deg,#6aa3e014,transparent 70%)!important}
+html.lvC #stage#stage#stage .lamp.fx-cool .heatline .seg i{background:#7fa9e0!important;transition:background .8s}
+/* 15 + 11. motion: the breathing red edge only when he is close */
+html.lvC #stage#stage#stage .lamp.fx-near{outline:2px solid #ff6b6b;outline-offset:-3px;border-radius:10px;animation:fxNear 1.4s ease-in-out infinite}
+@keyframes fxNear{0%,100%{outline-color:#ff6b6b40;background-color:#ff5a5f05}50%{outline-color:#ff6b6bdd;background-color:#ff5a5f1a}}
+
+/* 16. counters */
+#stage #lcViewers b{transition:color .4s}
+#stage #lcViewers.fx-up b{color:#8fe6bd}
+#stage #lcViewers.fx-down b{color:#ffb3ad}
+#stage #lcTrust .segs i{position:relative}
+#stage #lcTrust .segs i.fx-crack{animation:fxCrack .8s ease-out}
+@keyframes fxCrack{0%{background:#ff6b6b;transform:none}15%{transform:translate(-2px,0) rotate(-4deg)}30%{transform:translate(2px,0) rotate(4deg)}45%{transform:translate(-1px,0)}100%{transform:none}}
+#stage #lcTrust .segs i .fx-shard{position:absolute;inset:0;border-radius:inherit;background:#9be08a;animation:fxShard .85s ease-in forwards;pointer-events:none}
+@keyframes fxShard{0%{clip-path:polygon(0 0,60% 0,40% 100%,0 100%);transform:none;opacity:1}100%{clip-path:polygon(0 0,60% 0,40% 100%,0 100%);transform:translate(-6px,26px) rotate(-35deg);opacity:0}}
+
+/* 17. camera */
+#video.fx-chroma #feed{animation:fxChroma .5s ease-out}
+@keyframes fxChroma{0%{filter:drop-shadow(4px 0 0 #ff2a5a99) drop-shadow(-4px 0 0 #2ad8ff99);transform:scale(1.035)}100%{filter:none;transform:none}}
+#fxVig{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .8s;
+  background:radial-gradient(ellipse at center,transparent 45%,#2a000a99 85%,#140006dd 100%);animation:fxVigBeat 1s ease-in-out infinite}
+@keyframes fxVigBeat{0%,100%{filter:none}12%{filter:brightness(1.35)}}
+
+/* 18. small things: buttons sink when pressed, new chat lines slide in, the night ends like an old TV going off */
+html.lvC #stage#stage#stage .lamp .modes .mk:not(:disabled):active,html.lvC #stage#stage#stage .mod.smarthome .shbtns>button:not(:disabled):not(.lc-locked):active,html.lvC #stage#stage#stage #actRec:active,html.lvC #stage#stage#stage #lcClips:active,#stage .pbtn:not(:disabled):active{transform:translateY(2px) scale(.97)!important;filter:brightness(.92)}
+#stage #chatlist .msg:not(.deleted){animation:fxMsgIn .26s ease-out}
+@keyframes fxMsgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fx-tv{position:absolute;inset:0;z-index:100000;pointer-events:none;background:#000;animation:fxTvBg 1.05s ease forwards}
+.fx-tv i{position:absolute;left:0;right:0;top:50%;height:100%;transform:translateY(-50%);background:#f2eefa;animation:fxTvLine .7s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes fxTvLine{0%{height:100%;opacity:.0;left:0;right:0}10%{opacity:.9}45%{height:3px;left:0;right:0;opacity:1}80%{height:3px;left:49.6%;right:49.6%;opacity:1}100%{height:3px;left:49.6%;right:49.6%;opacity:0}}
+@keyframes fxTvBg{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#fxVig,.lamp.fx-near{animation:none!important}}
+#video .fx-pol>i{display:block;width:100%;height:100%;background:linear-gradient(135deg,#2a1f30,#120c16)}

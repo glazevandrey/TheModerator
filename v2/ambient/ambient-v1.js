@@ -1,7 +1,7 @@
 "use strict";
 /* THE MODERATOR — review «ambient v1» (21.11.2026): Mia's everyday animations in the quiet stretches of a real night.
    Loaded LAST by review/window_v2 (after drink-v1, typing-v1, eyes-v1). The game is untouched; only reads its state.
-   - typing (typing-v1, «poses» mode): on while she is calm and not speaking; short bursts with pauses (TYP.gapAuto).
+   - typing (typing-v1): the seated loop plays while she is calm and not speaking.
    - drinking (drink-v1): once per AMBV.drink[0..1] seconds of CALM game time (default 45–90 s, a starting value for the test).
    Calm = the night runs (not paused, not over), she is at the desk, no phone, no scripted walk, no threat near
      (stalker hidden or far: p ≤ AMBV.pNear, no red eyes, not behind), panic below AMBV.panicMax, a calm face

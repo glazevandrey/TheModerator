@@ -12,9 +12,9 @@ const STORY={
               {at:.4, mia:'и нет, это не Денис. мы расстались в мае, он вообще в другом городе. наверное'},
               {at:.5, stalker:'модер, ты тоже смотришь её каждую ночь?'},
               {at:.92,mia:'модер, спасибо, что ты тут. правда. я тебе написала в личку'}]},
-  thu:{beats:[{at:.25,mia:'*шмыг* сходила в полицию. показала им Stranger_99. дело завели, но сказали: пока ничего не случилось, искать особо не будут'},
-              {at:.45,stalker:'полиция не поможет. только мы с тобой, модер'},
-              {at:.55,mia:'я сохранила переписку. теперь хотя бы не скажут, что мне показалось'},
+  thu:{beats:[{at:.25,mia:'*шмыг* сегодня подала заявление. показала им сообщения от Stranger_99'},
+              {at:.45,stalker:'всё равно ты меня видишь только на экране, модер'},
+              {at:.55,mia:'переписку сохранила отдельно. вдруг ещё напишет'},
               {at:.92,mia:'кто-то оставил под дверью пакет с лекарствами. соседка, наверное. я не буду это пить'}]},
   fri:{beats:[{at:.35,stalker:'красиво получилось, правда?'},
               {at:.45,mia:'сосед снизу опять курит под моим окном. каждую ночь. просто стоит и курит'},
@@ -44,9 +44,9 @@ const STORY={
               {at:.4, mia:"and no, it's not Denis. we broke up in may, he's in another city anyway. i think"},
               {at:.5, stalker:'mod, do you watch her every night too?'},
               {at:.92,mia:"mod, thank you for being here. really. i sent you a DM"}]},
-  thu:{beats:[{at:.25,mia:"*sniff* i went to the police. showed them Stranger_99. they opened a case, but said nothing has happened yet, so they won't really look"},
-              {at:.45,stalker:"the police won't help. only you and me, mod"},
-              {at:.55,mia:"saved the messages. at least they cant say i imagined them now"},
+  thu:{beats:[{at:.25,mia:"*sniff* i filed a report today. showed them the messages from Stranger_99"},
+              {at:.45,stalker:"you only ever see me on a screen anyway, mod"},
+              {at:.55,mia:"i saved a copy of the chat. he might write again"},
               {at:.92,mia:"someone left a bag of medicine at my door. the neighbor, probably. i'm not taking it"}]},
   fri:{beats:[{at:.35,stalker:'it came out pretty, didn\'t it?'},
               {at:.45,mia:"the downstairs neighbor is smoking under my window again. every night. just standing there, smoking"},
@@ -106,7 +106,7 @@ const DESK_ICON={web:'🌐',note:'🗒',doc:'🧾',chat:'💬',img:'🖼',news:'
 
 // ---------------------------------------------------------------- beats during the night
 function storyTick(dt){
-  if(!S||!S.running||S.tut.active||S.night.endless)return;
+  if(!S||!S.running||S.tut.active||S.night.endless||S.night.noStory)return;   /* 24.11: noStory - the Chapter 1 Wednesday has its own lines (wednesday.js) */
   const B=(STORY[LANG]||STORY.en)[DY().key];if(!B)return;
   S.story=S.story||{done:{},pending:[]};S.story.pending=S.story.pending||[];S.storyLog=S.storyLog||[];
   const d=dprog();

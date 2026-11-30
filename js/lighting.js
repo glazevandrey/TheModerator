@@ -4,10 +4,10 @@ function setLamp(z,mode){
   const L=S.lamps[z]; if(!S.running||L.burned||!MODES.includes(mode)||L.mode===mode) return;
   if(mode==='DIM') return;                         /* 22.11: no DIM any more - a lamp is NORMAL or BRIGHT */
   if(mode==='BOOST' && !S.tut.active){ for(const o of ZONES){ const O=S.lamps[o]; if(o!==z && O.mode==='BOOST' && !O.burned){ O.mode='STABLE'; relayClick('STABLE',o); if(hintOk('breaker')) floaty(T('f_breaker')); tip('breaker',T('tipBreaker')); } } }
-  L.mode=mode; relayClick(mode,z);
+  L.mode=mode; relayClick(mode,z); if(L.outT>0) return;   /* 23.11: a lamp that is out gives no light - no flare, no reaction (it comes back in BRIGHT) */
   /* BRIGHT at the window while he stands there: the light flares the whole screen, like hitting a phone camera */
   if(mode==='BOOST' && z==='window' && S.st.stage==='window' && !S.tut.active){ const st=$('stage'); st.classList.remove('flare'); void st.offsetWidth; st.classList.add('flare'); }
-  if(mode==='BOOST') say('boost',T('m_boost'),25);
+  if(mode==='BOOST'&&!S.tue) say('boost',T('m_boost'),25);   /* 24.11: Tuesday's light is part of its scenes - no generic «who turned on the floodlight» */
   if(mode==='DIM'){ say('dim',T('m_dim'),25); tip('dim',T('tipDim')); }
 }
 function toggleBoost(z){ const L=S.lamps[z]; setLamp(z, L.mode==='BOOST'?'STABLE':'BOOST'); }
@@ -41,7 +41,7 @@ function lightingTick(dt){
     if(L.heat>=100){ L.burned=true; if(!scareBulb(z)) SFX.burn(); S.glitch=.25; addPanic(6); say('force',T('m_burn',{z:T('zat_'+z)})); tip('light',T('tipLight')); }
   }
   const b=S.blinds; b.cd=Math.max(0,b.cd-dt);
-  if(b.closed){ b.timer-=dt; if(b.timer<=0){ b.closed=false; SFX.blinds(); say('reopen',T('m_reopen'),10); } }
+  if(b.closed){ b.timer-=dt; if(b.timer<=0){ b.closed=false; SFX.blinds(); if(!S.tue&&!S.wed) say('reopen',T('m_reopen'),10); } }   /* 23.11: no «who keeps closing the blinds?» in Tuesday / Wednesday */
   b.anim += ((b.closed?1:0)-b.anim)*Math.min(1,dt*8);
 }
 function toggleBlinds(){
@@ -52,6 +52,7 @@ function toggleBlinds(){
   if(b.cd>0) return;
   b.closed=true; b.timer=8+3*upLv('blinds'); b.cd=CD.blinds; SFX.blinds(); addPanic(3);
   if(S.winOpen){ S.winOpen=false; floaty(T('f_winClosed')); }
+  if(S.winScript) return;   /* 24.11: a scripted visit at the window (tuesday.js) decides what he does behind the blinds - no generic retreat or Stranger line */
   if(S.decoy && S.decoy.zone==='window') S.decoy=null;
   if(S.st.stage==='window' && S.st.p>.5 && !S.tut.active){ // too late: he only lets go of the frame, and waits behind the blinds
     S.st.p=.05; S.st.boostT=0; S.st.aggr=Math.min(2.4,S.st.aggr+.05); SFX.thud(); floaty(T('f_frame')); tip('frame',T('tipFrame'));

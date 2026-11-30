@@ -29,7 +29,7 @@ function redLessonStart(){
   onboardingClear();S.guide={active:true,kind:'red',phase:'redIntro',zone:STAGE_LAMP[S.st.stage],pendingTip:null};stat('lesson/red/start');
 }
 function redLessonSound(){
-  const g=S.guide;g.phase='redSound';g.action=['steps','dog','alarm'].find(k=>S.sh[k]<=0);
+  const g=S.guide;g.phase='redSound';g.action=['steps','dog','alarm'].find(k=>S.sh[k]<=0&&(typeof toolOpen!=='function'||toolOpen(k)));   /* 24.11: only a tool this night has */
   if(!g.action){g.phase='redDone';return;}g.before=S.sh[g.action];stat('lesson/red/step/sound');
 }
 const clarityGuideTick=onboardingTick;
@@ -142,7 +142,7 @@ function clarityAudio(kind){
   const source=ctx.createBufferSource();source.buffer=claritySounds[key];source.connect(A.master);source.start();source.onended=()=>source.disconnect();
   A.cueUntil=ctx.currentTime+source.buffer.duration+.35;
 }
-SFX.dog=()=>{clarityAudio('dog');if(S&&S.running)floaty(T('sound_dog'));};
+SFX.dog=()=>{clarityAudio('dog');if(S&&S.running&&!(S.wed&&(S.wed.priv||S.wed.ring)))floaty(T('sound_dog'));};   /* 24.11: on Wednesday the bark sends him to the kitchen, not "freezes 6 s" */
 SFX.steps=()=>{clarityAudio('steps');if(S&&S.running)floaty(T('sound_steps'));};
 SFX.softKnock=()=>clarityAudio('police');
 const clarityMusicTick=musicTick;

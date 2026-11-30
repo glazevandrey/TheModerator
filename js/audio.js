@@ -34,7 +34,11 @@ function noiseBurst(dur,vol=.2,type='bandpass',freq=1800,q=1,delay=0){
 const SFX={
   click(){tone(1400,.03,'square',.03); noiseBurst(.03,.05,'highpass',3000)},
   key(){tone(900,.03,'square',.025)},
-  ban(){tone(520,.08,'square',.05);tone(300,.12,'square',.05,null,.07);noiseBurst(.08,.15,'lowpass',600,1,.02)},
+  ban(){ tone(1150,.022,'square',.022); noiseBurst(.03,.09,'bandpass',2300,3); tone(190,.07,'sine',.07,110,.012); },   /* 26.11: a quiet click instead of the buzzer */
+  shutter(){ noiseBurst(.016,.24,'highpass',4200); tone(2300,.015,'square',.018); noiseBurst(.035,.16,'bandpass',1700,2.2,.075); tone(170,.06,'sine',.09,95,.075); },   /* 26.11: camera shutter for «Снимок» */
+  glassShards(){ noiseBurst(.7,.55,'highpass',2800,1,.02); for(let i=0;i<14;i++) tone(2400+Math.random()*3200,.09+Math.random()*.1,'triangle',.05,null,.12+i*.07+Math.random()*.05); noiseBurst(.25,.25,'bandpass',4200,3,.5); },   /* 26.11: shards tinkling down after the smash */
+  pop(){ noiseBurst(.05,.22,'highpass',2600,1,.09); tone(95,.14,'sine',.18,40,.09); },   /* 26.11: the bulb pops after the overheat crackle */
+  heatWarn(){ noiseBurst(.05,.05,'highpass',5200,1); noiseBurst(.04,.04,'highpass',4800,1,.11); tone(118,.35,'sawtooth',.018,100,.02); },   /* 26.11: lamp over 85% */
   wrong(){tone(180,.35,'sawtooth',.07,90)},
   rec(){tone(880,.12,'sine',.08);tone(880,.12,'sine',.08,null,.18)},
   glitch(){noiseBurst(.25,.18,'bandpass',2400,2)},
@@ -455,7 +459,10 @@ const VOX={};
 /* lip sync: syllables Mia is saying right now, in audio time; render.js opens her mouth inside them */
 const MOUTH={segs:[],last:-99};
 function mouthOpen(){
-  if(A.ctx && A.ctx.currentTime-MOUTH.last<8){ const t=A.ctx.currentTime; for(const [a,b] of MOUTH.segs) if(t>=a&&t<b) return true; return false; }
+  if(A.ctx?.state==='running' && !A.muted && volOf('voice')>0 && A.ctx.currentTime-MOUTH.last<8){
+    const t=A.ctx.currentTime;
+    return MOUTH.segs.some(([a,b])=>t>=a&&t<b);
+  }
   return captionTimer>0 && (S.t*8)%1<.55;   /* no audio yet: just flap while the caption is up */
 }
 function voxInit(){
@@ -466,7 +473,7 @@ function voxInit(){
       A.ctx.decodeAudioData(u.buffer,buf=>{
         /* mp3 encoder delay: find where the first syllable really starts and shift all offsets by that */
         const d=buf.getChannelData(0), g=VOX_DATA[k].g; let i=0; while(i<d.length && Math.abs(d[i])<.02) i++;
-        const shift=Math.max(-.02,Math.min(.12,i/buf.sampleRate-.004-g[0][0]));
+        const shift=k==='nat'?0:Math.max(-.02,Math.min(.12,i/buf.sampleRate-.004-g[0][0]));   /* 26.11 b: the new set starts on a quiet nasal - the onset search would eat it */
         VOX[k]={buf,g:g.map(([s,l])=>[Math.max(0,s+shift),l]),last:-1};
       },()=>{});
     }catch(e){}
@@ -515,8 +522,11 @@ function voxPiece(t,rate,want,vol,trem){
    Pitch wobbles +-4% per syllable and sinks ~6% towards the end of a line; now and then a short pause like between words. */
 function mumbleNat(n,quiet){
   const p=(S&&S.panic)||0, k=Math.min(1,p/85), cold=S&&S.night&&S.night.mod==='cold';
-  const mood=p>=75?1.22:p>40?1.1:1, rate0=1.3*mood*(cold?.94:1), outLen=.15/(p>=75?1.25:p>40?1.11:1);
-  const vol=(quiet?.17:.3)*.8, trem=k>.6?.035*k:0, cnt=Math.max(2,Math.min(14,n|0));
+  /* 26.11: the new adult voice (≈0.5 s syllables) plays at its own pitch and keeps most of each syllable -
+     the old 1.3× speed-up and 0.15 s cuts turned any voice into the same squeaky blip */
+  const mood=p>=75?1.15:p>40?1.07:1, rate0=1.12*mood*(cold?.96:1), outLen=.23/(p>=75?1.18:p>40?1.08:1);   /* 26.11 b: between the old blip and whole syllables (author) */
+  const vol=(quiet?.17:.3)*.8*1.4,   /* 26.11: louder (author) */
+        trem=k>.6?.035*k:0, cnt=Math.max(2,Math.min(11,Math.round((n|0)*.75)));
   let t=A.ctx.currentTime+.03;
   if(cold && Math.random()<(quiet?.2:.35)){ miaSniff(t,quiet); t+=.32; }
   for(let i=0;i<cnt;i++){

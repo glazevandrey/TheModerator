@@ -79,7 +79,9 @@ function dayEventsTick(dt){
 }
 function dayIntro(){
   const d=DY(), el=document.getElementById('dayintro'); const [a,b]=TA('di_'+d.key,{n:(d.n||0)+1});
-  el.querySelector('b').textContent=a; el.querySelector('span').textContent=b; el.hidden=false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+  const sub=el.querySelector('span');
+  el.querySelector('b').textContent=a; sub.hidden=!(d.tut||d.endless); sub.textContent=sub.hidden?'':b;
+  el.hidden=false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
   setTimeout(()=>{ el.hidden=true; },4200);
 }
 

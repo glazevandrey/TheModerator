@@ -6,17 +6,17 @@
    Mia (head by features, body by landmarks), and ONLY the right arm + the mug taken from it (frame 8: the closed eyelids);
    everything else is the original still layers (chair, body, keyboard, the empty chair for the keyboard under the lifted hand).
    Frame 1 = the original pose + the game mug; frames 1-3 use the game mug (handle right, like the sheet's 1-3), 4-8 the sheet's
-   mug in her hand. drink_i_front.png = what is in front of the desk in that frame (body, arm, mug, keyboard) for desk-v1's pass.
+   mug in her hand. desk-v1 draws the hands and the reaching mug through its own foreground mask.
    While the sequence runs the mug on the desk (mug-v1) is hidden: there is one mug on screen.
    Known art issue: in 1-3 the handle is on the right, in 4-8 on the left (see drink_flip_3to4.png) - frames 2-3 need a redraw. */
-const DRK={ on:true, img:{}, mask:{}, active:false, t0:0, manualT:null, shown:0 };
+const DRK={ on:true, img:{}, active:false, t0:0, manualT:null, shown:0 };
 const DRK_BASE=window.DRK_BASE||'';
-for(let i=1;i<=8;i++){ const a=new Image(); a.onload=()=>DRK.img[i]=a; a.src=DRK_BASE+'drink_'+i+'.png';
-  const m=new Image(); m.onload=()=>DRK.mask[i]=m; m.src=DRK_BASE+'drink_'+i+'_front.png'; }
+DRK.n=3;   /* 29.11: redrawn as 3 full-resolution poses (reach / lift / sip; tools/drink-build.py) */
+for(let i=1;i<=DRK.n;i++){ const a=new Image(); a.onload=()=>DRK.img[i]=a; a.src=DRK_BASE+'drink_'+i+'.png'; }
 /* forward, a short hold at the lips, back in reverse (ms) */
-DRK.seq=[[1,110],[2,150],[3,170],[4,170],[5,150],[6,150],[7,170],[8,950],[7,150],[6,140],[5,140],[4,150],[3,170],[2,140],[1,120]];
+DRK.seq=[[1,260],[2,320],[3,1300],[2,300],[1,260]];
 DRK.len=DRK.seq.reduce((a,b)=>a+b[1],0);
-function drkReady(){ for(let i=1;i<=8;i++) if(!DRK.img[i]||!DRK.mask[i]) return false; return true; }
+function drkReady(){ for(let i=1;i<=DRK.n;i++) if(!DRK.img[i]) return false; return true; }
 function drkStart(){ if(!S||!S.running||!drkReady()||S.mia.awayT>0||S.pullK!=null||S.mia.phone||S.taken||S.scareT>0) return false; DRK.active=true; DRK.t0=performance.now(); DRK.el=0; DRK.rew=null; DRK.why=''; DRK.manualT=null; if(typeof MUG!=='undefined') MUG.hide=true; return true; }
 function drkStop(){ DRK.active=false; DRK.rew=null; if(typeof MUG!=='undefined') MUG.hide=false; DRK.shown=0; }
 /* 21.11: urgent things stop it at once (the cup is back on the desk): away, pull/take, phone, scare, and ambient-v1's danger */
@@ -40,13 +40,6 @@ function drkRect(){ const [bx,by,bw,bh]=mv2Rect(), s=bw/1254; return [bx-320*s, 
 function drkTone(c){ c.filter = typeof mtoneF==='function' ? mtoneF() : 'none'; }
 { const a0=drawMiaArt; drawMiaArt=function(c){ const f=drkFrame(); if(!f) return a0.apply(this,arguments);
     const r=drkRect(), f0=c.filter; drkTone(c); c.drawImage(DRK.img[f],r[0],r[1],r[2],r[3]); c.filter=f0; S.artRect=[r[0],r[1],r[2],r[3],DRK.img[f]]; DRK.shown=f; }; }
-/* desk-v1 calls this for the part in front of the desk; true = done (the regular keyboard/hands pass is skipped) */
-function drinkFront(c){ const f=DRK.active?DRK.shown:0; if(!f) return false;
-  const r=drkRect(), I=DRK.img[f], M=DRK.mask[f], t=DRK.t||(DRK.t=document.createElement('canvas'));
-  if(t.width!==I.width||t.height!==I.height){ t.width=I.width; t.height=I.height; }
-  const q=t.getContext('2d'); q.globalCompositeOperation='source-over'; q.clearRect(0,0,t.width,t.height); q.drawImage(I,0,0);
-  q.globalCompositeOperation='destination-in'; q.drawImage(M,0,0); q.globalCompositeOperation='source-over';
-  const f0=c.filter; drkTone(c); c.drawImage(t,r[0],r[1],r[2],r[3]); c.filter=f0; return true; }
 /* test button + J */
 function drkPanel(){ const b=document.createElement('button'); b.type='button'; b.id='drkBtn'; b.textContent='☕ глоток (J)'; b.title='черновая анимация питья';
   b.style.cssText='position:fixed;right:150px;bottom:12px;z-index:100002;font:13px/1 system-ui,sans-serif;padding:7px 11px;border-radius:8px;border:1px solid #6d5a7a;background:#2a2131e6;color:#fff;cursor:pointer;opacity:.7';

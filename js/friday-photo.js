@@ -36,7 +36,7 @@ Object.assign(STR.ru,{
   fph_miaSee:'…это после эфира. я выключила стрим и сидела одна. а он стоял там',
   fph_miaSeeKnown:'я видела фото… но на мониторе «эфир окончен». он ждал, пока все уйдут',
   fph_miaYest:'и время… 00:20. это было не сегодня. он уже приходил',
-  fph_police:'в полицию я уже ходила. им «пока ничего не случилось». а это для них — просто бумажка на окне',
+  fph_keep:'да, я оставлю фото и записку. вдруг ещё пригодятся',
   fph_miaThanks:'спасибо, что сказал, модер. только не уходи, ладно?',
   fph_miaNobody:'оно висело тут весь эфир… и никто мне не сказал?',
   fph_readKnown:'да, модер мне уже прислал. бумажка так и висит… к окну не подхожу',
@@ -71,7 +71,7 @@ Object.assign(STR.en,{
   fph_miaSee:"…that's after the stream. i ended it and sat there alone. and he stood there",
   fph_miaSeeKnown:'i saw the photo… but the monitor says "stream ended". he waited until everyone left',
   fph_miaYest:"and the time… 00:20. that wasn't tonight. he's been here before",
-  fph_police:'i already went to the police. to them "nothing has happened yet". and this is just a note on a window',
+  fph_keep:'yeah, i’ll keep the photo and the note. they might come in handy',
   fph_miaThanks:"thank you for telling me, mod. just don't go anywhere, okay?",
   fph_miaNobody:'it hung there the whole stream… and nobody told me?',
   fph_readKnown:"yeah, the mod already sent it to me. the paper is still there… i'm staying away from the window",
@@ -171,19 +171,19 @@ function fphReact(){
   const t0=S.t, say=(dt,fn)=>F.phQ.push({at:t0+dt,fn});
   say(1.4,()=>{ mod2Say('fphSee',T(knew?'fph_miaSeeKnown':'fph_miaSee')); S.mia.lineT=S.t+2; friLog('Мия получила снимок: замолчала, смотрит на окно, отодвинулась'); });
   if(F.phTime) say(5.2,()=>{ friFace('anxious',3); miaLean(1.2,0,2.5,'win'); mod2Say('fphYest',T('fph_miaYest')); S.mia.lineT=S.t+2; });
-  say(F.phTime?8.4:4.8,()=>{ fphPoliceAsk(); F.policeSaid=true; });
+  say(F.phTime?8.4:4.8,()=>{ fphKeepAsk(); F.keepSaid=true; });
   say(F.phTime?12.4:8.8,()=>{ friFace('anxious',2.5); mod2Say('fphThanks',T('fph_miaThanks')); friLog('Мия: «спасибо, что сказал… не уходи»'); });
 }
-/* 22.11: the police line answers the chat, not the air: a viewer asks first, she answers ~3 s later */
-function fphPoliceAsk(){ const F=S.fri; if(!F) return;
-  pushMsg('normal','tinyenjoyer',LANG==='ru'?'мия, звони в полицию!!':'mia, call the police!!');
-  F.phQ=(F.phQ||[]).concat([{at:S.t+3,fn:()=>mod2Say('fphPolice',T('fph_police'))}]); }
+/* A viewer asks about the photo first; Mia replies ~3 s later. */
+function fphKeepAsk(){ const F=S.fri; if(!F) return;
+  pushMsg('normal','tinyenjoyer',LANG==='ru'?'мия, ты это сохранишь?':'mia, are you keeping it?');
+  F.phQ=(F.phQ||[]).concat([{at:S.t+3,fn:()=>mod2Say('fphKeep',T('fph_keep'))}]); }
 function fphTick(){
   const F=S.fri; if(!F) return;
   if(F.phQ&&F.phQ.length){ const q=F.phQ; F.phQ=[]; for(const x of q){ if(S.t>=x.at) x.fn(); else F.phQ.push(x); } }
   /* she found it herself after the player had studied it and kept quiet → the only place "nobody told me" can come from */
   if(F.photoKnown && !F.phSelfSeen){ F.phSelfSeen=true; if(!F.photoFrom) F.photoFrom='self';
-    if(F.photoFrom==='self' && !F.policeSaid){ F.policeSaid=true; F.phQ=(F.phQ||[]).concat([{at:S.t+(F.ev==='kept'||F.ev==='found'?9:6),fn:fphPoliceAsk}]); } /* why she does not just call the police */
+    if(F.photoFrom==='self' && !F.keepSaid){ F.keepSaid=true; F.phQ=(F.phQ||[]).concat([{at:S.t+(F.ev==='kept'||F.ev==='found'?9:6),fn:fphKeepAsk}]); }
     if(F.photoFrom==='self' && (F.ev==='kept'||F.ev==='found')){ F.keptThenSelf=true; F.phQ=(F.phQ||[]).concat([{at:S.t+4.5,fn:()=>{ friFace('anxious',3); mod2Say('fphNobody',T('fph_miaNobody')); friLog('Мия нашла фото сама после того, как модер его рассмотрел и промолчал'); }}]); } }
 }
 /* a persistent small shift away from the window for the rest of the night (render.js adds it to her pose) */

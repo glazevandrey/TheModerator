@@ -12,10 +12,11 @@
 const LAY={ tip:null, tipQ:[], tipUntil:0, tutTask:'', tutStep:'', mia:'', trust:-1, trustKey:null, banLbl:null };
 
 /* ---------------- tools of a night (campaign); nights not reworked yet keep every tool; Friday has its own «off» list */
-const LAY_TOOLS={ mon:['blinds'], tue:['blinds'] };
+const LAY_TOOLS={ mon:['blinds'], tue:['blinds'], wed:['blinds'] };   /* Chapter 1 sets its own list at runtime (ch1v5.js ch1Tools) */
 function nightTools(){ if(!S) return []; const N=S.night;
   let t = N.endless ? ['blinds','dog','steps','alarm','donate'] : (LAY_TOOLS[N.key] || ['blinds','dog','steps','alarm']);
   if(N.off) t=t.filter(k=>!N.off.includes(k));
+  if(S.privOnly && !t.includes('dog')) t=t.concat('dog');   /* 23.11: the private scene opens the dog bark */
   return t; }
 function toolOpen(k){ return nightTools().includes(k); }
 
@@ -46,7 +47,7 @@ function hintPlace(){ const el=document.getElementById('clTip'); if(!el||el.hidd
 
 /* ---------------- the task line under the video: one task, set by events */
 function taskNow(){ if(!S) return {t:'',s:''}; const F=S.fri, R=LANG==='ru';
-  { const k=(typeof monTask==='function'&&monTask())||(typeof tueTask==='function'&&tueTask()); if(k) return k; }
+  { const k=(typeof monTask==='function'&&monTask())||(typeof tueTask==='function'&&tueTask())||(typeof wedTask==='function'&&wedTask()); if(k) return k; }
   if(F&&F.pre) return {t:LAY.tutTask||(R?'Обучение':'Tutorial'), s:LAY.tutStep||''};
   if(F){ if(F.ev==='shown') return {t:R?'Снимок у Мии':'Mia has the photo', s:'', ev:1};
     if(F.ev==='kept') return {t:R?'Снимок у тебя':'You kept the photo', s:'', ev:1};
@@ -59,15 +60,15 @@ function taskNow(){ if(!S) return {t:'',s:''}; const F=S.fri, R=LANG==='ru';
 /* ---------------- Mia in words */
 const LAY_TXT={
   ru:{ calm:'спокойна', tense:'напряжена', edge:'на пределе', t3:'доверяет тебе', t2:'немного сомневается', t1:'сомневается в тебе', t0:'не слушает тебя',
-       mia:'Мия', task:'ЗАДАЧА', ev:'Улика', clips:'клипы ночи', rec:'Записать', chat:'Чат эфира', tox:'Токсичность', later:'Откроется позже',
+       mia:'Мия', task:'ЗАДАЧА', ev:'Улика', clips:'клипы ночи', rec:'Снимок', chat:'Чат эфира', tox:'Токсичность', later:'Откроется позже',
        tip_t2:'Мия немного сомневается в тебе', tip_t1:'Мия сомневается в тебе', tip_t0:'Мия больше не слушает тебя', tip_edge:'Мия на пределе',
        show:'Показать Мие', read:'Уже прочитано', pinned:'Мия прочтёт первым', ban:'Бан', f_read:'Мия уже прочитала', f_pinned:'Мия и так прочтёт первым',
-       trust:'Доверие', idleTask:'Следи за комнатой', sh_open:'Открыты', sh_closed:'Закрыты', sh_closedT:'Закрыты · {n} с', sh_jam:'Заело', sh_ready:'Готово', sh_cd:'Повтор через {n} с', clipsTip:'Сохранённые моменты' },
+       trust:'Доверие', idleTask:'Следи за комнатой', sh_open:'Открыты', sh_closed:'Закрыты', sh_closedT:'Закрыты · {n} с', sh_jam:'Заело', sh_ready:'Готово', sh_cd:'Снова через {n} с', clipsTip:'Улики (снимки)' },
   en:{ calm:'calm', tense:'tense', edge:'at her limit', t3:'trusts you', t2:'a little unsure of you', t1:'doubts you', t0:'stopped listening to you',
-       mia:'Mia', task:'TASK', ev:'Evidence', clips:'clips tonight', rec:'Record', chat:'Stream chat', tox:'Toxicity', later:'Unlocks later',
+       mia:'Mia', task:'TASK', ev:'Evidence', clips:'clips tonight', rec:'Snapshot', chat:'Stream chat', tox:'Toxicity', later:'Unlocks later',
        tip_t2:'Mia is a little unsure of you', tip_t1:'Mia doubts you', tip_t0:'Mia stopped listening to you', tip_edge:'Mia is at her limit',
        show:'Show Mia', read:'Already read', pinned:'Mia reads it first', ban:'Ban', f_read:'Mia already read it', f_pinned:'Mia will read it first anyway',
-       trust:'Trust', idleTask:'Watch the room', sh_open:'Open', sh_closed:'Closed', sh_closedT:'Closed · {n} s', sh_jam:'Jammed', sh_ready:'Ready', sh_cd:'Again in {n} s', clipsTip:'Saved moments' } };
+       trust:'Trust', idleTask:'Watch the room', sh_open:'Open', sh_closed:'Closed', sh_closedT:'Closed · {n} s', sh_jam:'Jammed', sh_ready:'Ready', sh_cd:'Again in {n} s', clipsTip:'Evidence (snapshots)' } };
 const LT=k=>(LAY_TXT[LANG]||LAY_TXT.en)[k];
 function miaMood(){ const p=S.panic; return p>=70?'edge':p>=35?'tense':'calm'; }
 function trustKey(){ if(S.distrust||S.trust<=0) return 't0'; const r=S.trust/(S.maxTrust||3); return r>=.99?'t3':r>=.6?'t2':'t1'; }
@@ -132,7 +133,7 @@ function layoutBoot(){
    The night stops while it is open, like the evidence viewer. */
 const CLIPS_TXT={ru:{title:'Клипы этой ночи', none:'Пока ничего не записано. «Записать» — в углу видео (R).', in:'в кадре', empty:'ничего особенного',
     note:'записка на окне', read:'📄 Прочитать записку', photo:'🔍 Рассмотреть снимок', back:'← ко всем клипам', close:'Закрыть'},
-  en:{title:'Clips tonight', none:'Nothing recorded yet. «Record» is in the video corner (R).', in:'in frame', empty:'nothing special',
+  en:{title:'Clips tonight', none:'Nothing recorded yet. "Record" is in the corner of the video (R).', in:'in frame', empty:'nothing special',
     note:'the note on the window', read:'📄 Read the note', photo:'🔍 Inspect the photo', back:'← all clips', close:'Close'}};
 const CT=k=>(CLIPS_TXT[LANG]||CLIPS_TXT.en)[k];
 let clipsWasRunning=false;
@@ -140,8 +141,8 @@ function clipLabel(c){ return c.kind==='note'?T('zl_window'):(c.label||CT('empty
 function clipsRender(i){ const box=$('clipsView'), L=(S&&S.clips)||[];
   let h=`<div class="cv-head"><b>${esc(CT('title'))}</b><button type="button" class="cv-x" data-cv="close">${esc(CT('close'))}</button></div>`;
   if(i!=null && L[i]){ const c=L[i];
-    h+=`<div class="cv-big${c.kind==='yard'?' cv-zoomable':''}">${c.img?`<div class="cv-imgw"><img src="${c.img}" alt=""></div>`:''}`+
-      (c.kind==='yard'?`<p class="cv-find${S.tue&&S.tue.found?' ok':''}">${esc(T(S.tue&&S.tue.found?'tue_clipFound':'tue_clipHint'))}</p>`:'')+
+    h+=`<div class="cv-big${c.kind==='yard'?' cv-zoomable':c.kind==='yardFar'?' cv-far':''}">${c.img?`<div class="cv-imgw"><img src="${c.img}" alt=""></div>`:''}`+
+      (c.kind==='yard'?`<p class="cv-find${S.tue&&S.tue.found?' ok':''}">${esc(T(S.tue&&S.tue.found?'tue_clipFound':'tue_clipHint'))}</p>`:c.kind==='yardFar'?`<p class="cv-find">${esc(T('tue_clipFar'))}</p>`:'')+
       `<p><b>${esc(c.clock)}</b> · ${esc(CT('in'))}: ${esc(clipLabel(c))}</p>`+
       (c.kind==='note'&&S.ev.noteRec?`<button type="button" class="pbtn" data-cv="ev">${esc(CT(S.night.key==='fri'?'photo':'read'))}</button>`:'')+
       `<button type="button" class="cv-back" data-cv="list">${esc(CT('back'))}</button></div>`; }
@@ -175,7 +176,7 @@ function layoutTick(){ try{
   hintNext(false); hintPlace();
   if(!S) return;
   /* video corner */
-  const vw=document.querySelector('#lcViewers b'); if(vw){ const v=(S.viewers|0).toLocaleString(LANG==='ru'?'ru-RU':'en-US'); if(vw.textContent!==v) vw.textContent=v; }
+  const vw=document.querySelector('#lcViewers b'); if(vw){ const v=(typeof fxViewers==='function'?fxViewers():(S.privOnly?0:S.viewers|0)).toLocaleString(LANG==='ru'?'ru-RU':'en-US'); if(vw.textContent!==v) vw.textContent=v; }
   const cl=$('lcClips'); if(cl){ const ct=LT('clipsTip'); if(cl.title!==ct){ cl.title=ct; cl.setAttribute('aria-label',ct); } const n=(S.clips||[]).length; const b=cl.querySelector('b'); if(b.textContent!==String(n)){ b.textContent=n; cl.dataset.n=n; } cl.classList.toggle('has',!!(S.ev&&S.ev.noteRec));  }
   const rb=$('actRec'); if(rb){ const l=rb.querySelector('b'); const t=LT('rec'); if(l&&l.textContent!==t&&!S.rec.active) l.textContent=t; rb.classList.toggle('on',S.rec.active>0); }
   /* Mia */
@@ -218,9 +219,11 @@ function layoutTick(){ try{
   { const mb=$('muteBtn'); if(mb&&typeof A!=='undefined'){ const t=T(A.muted?'soundOff':'soundOn'); mb.classList.toggle('muted',!!A.muted); if(mb.getAttribute('aria-label')!==t){ mb.setAttribute('aria-label',t); mb.title=t; } } }
   { const st=$('stage'), m=$('ovMenu'); if(st&&m){ const g=m.hidden; if(st.classList.contains('ingame')!==g) st.classList.toggle('ingame',g); } }   /* menu keeps the global vignette/grain */
   for(const z of ['window','closet','door']){ const c=$('lamp-'+z), L=S.lamps&&S.lamps[z]; if(!c||!L) continue; const zero=!L.burned&&L.heat<.5; if(c.classList.contains('h0')!==zero) c.classList.toggle('h0',zero); }
-  /* heat bar colour: lilac while mild, amber over 60 (blinds hint threshold), coral over 80 (.hot from ui.js) */
+  /* heat bar colour (26.11, UX audit): lilac under 60, amber 60-85, red over 85; .hot (over 80, ui.js) no longer paints the bar.
+     Crossing 85 gives one quiet electric crackle; the lamp hum itself already grows with heat (lampHumTick). */
   for(const z of ['window','closet','door']){ const c=$('lamp-'+z), L=S.lamps&&S.lamps[z]; if(!c||!L) continue;
-    c.classList.toggle('bp-hot',L.heat>60&&L.heat<=80); }   /* over 80 the game itself sets .hot */
+    const crit=!L.burned&&L.heat>85; c.classList.toggle('bp-hot',!L.burned&&L.heat>=60&&!crit); c.classList.toggle('bp-crit',crit);
+    if(crit&&!c.dataset.crit&&S.running&&typeof SFX!=='undefined'&&SFX.heatWarn) SFX.heatWarn(z); c.dataset.crit=crit?'1':''; }
   /* the status line under each tool name (author's reference): blinds open / closed / jammed, the others ready or a countdown */
   for(const [k,id] of [['blinds','actBlinds'],['dog','actDog'],['steps','actSteps'],['alarm','actAlarm']]){ const b=$(id); if(!b) continue;
     let st=b.querySelector('.shs'); if(!st){ st=document.createElement('span'); st.className='shs'; b.appendChild(st); }

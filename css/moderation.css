@@ -95,6 +95,5 @@
 /* 22.11.2026: the campaign drops heat and HC/donations (the endless shift keeps them) */
 #stage.camp .hcrow,#stage.camp .trustrow .coin,#stage.camp #hcval{display:none!important}
 /* 22.11: demo end card */
-#ovDemo .btnrow{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-#ovDemo .btnrow .pbtn{justify-content:center}
-#ovDemo .pbtn[disabled]{opacity:.6;filter:none;background:#e9dfc4;color:#5a4a36}
+#ovStoryEnd .btnrow{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+#ovStoryEnd .btnrow .pbtn{justify-content:center}

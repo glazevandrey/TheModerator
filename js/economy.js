@@ -2,7 +2,7 @@
 // ======================= REC (Highlight Moment) → HypeCoins, donations =======================
 function rec(){
   if(!S.running||S.rec.active>0||S.rec.cd>0) return;
-  S.rec.active=2.4; SFX.rec(); S.glitch=.35; SFX.glitch(); if(!camp()) addPanic(4); S.stats.recs++;   /* 22.11: in the campaign the camera is for evidence, it does not scare her */
+  S.rec.active=2.4; S.rec.best=null; SFX.rec(); S.glitch=.35; SFX.glitch(); if(!camp()) addPanic(4); S.stats.recs++;   /* 22.11: in the campaign the camera is for evidence, it does not scare her */
   say('rec',T('m_rec'),12);
 }
 function recValue(){
@@ -19,6 +19,10 @@ function recValue(){
   out.sort((a,b)=>b.val-a.val);
   return out;
 }
+/* ch1 v4: a clip counts if the figure was really visible at some moment INSIDE the recording - the best frame is kept */
+function recSample(){ const st=S.st; if(st.stage!=='window'||S.blinds.closed||st.p<.1||lampMode('window')==='DEAD'||$('video').classList.contains('mon-dark')) return;
+  const sc=st.p+(lampMode('window')==='BOOST'?.3:0); if(S.rec.best&&S.rec.best.sc>=sc) return;
+  let img=''; try{ const th=document.createElement('canvas'); th.width=320; th.height=160; th.getContext('2d').drawImage(feed,0,0,320,160); img=th.toDataURL('image/jpeg',.8); }catch(e){} S.rec.best={sc,img}; }
 function finishRec(){
   const found=recValue(); const best=found[0]||{val:0,label:'',kind:''}; best.val=Math.round(best.val*(1+.25*upLv('lens'))/10)*10;
   const capturedNote=found.some(f=>f.kind==='note')&&!S.ev.noteRec;
@@ -26,15 +30,17 @@ function finishRec(){
   S.hc+=best.val; if(best.val) S.viewers+=Math.round(best.val/4);
   let img=''; try{ const th=document.createElement('canvas'); th.width=320; th.height=160; th.getContext('2d').drawImage(feed,0,0,320,160); img=th.toDataURL('image/jpeg',.8); }catch(e){}
   const clip={img,val:best.val,label:best.label,kind:found.some(f=>f.kind==='note')?'note':best.kind,clock:clockStr(),night:S.night.key};
+  if(S.night.mod2){ const B=S.rec.best; if(B){ if(B.img) clip.img=B.img; clip.ch1Man=true; clip.kind='window'; } floaty(T(B?'v4_recYes':'v4_recNo')); }
   if(typeof tueClip==='function') tueClip(clip);   /* Tuesday: the frame of the yard (tuesday.js) */
+  if(typeof monClip==='function') monClip(clip);   /* Monday: a clip of him at the window (monday.js) */
   S.clips.push(clip); if(capturedNote)evidenceCaptured(); ARCHIVE.push(clip); if(ARCHIVE.length>24) ARCHIVE.shift();
-  pushMsg('sys','',best.val?T('clipSaved',{v:best.val,label:best.label}):camp()&&best.label?T('clipSavedCamp',{label:best.label}):T('clipNone')).read=true;
+  if(!(S.night.mod2&&clip.ch1Man)) pushMsg('sys','',best.val?T('clipSaved',{v:best.val,label:best.label}):camp()&&best.label?T('clipSavedCamp',{label:best.label}):T('clipNone')).read=true;
   S.rec.cd=CD.rec; S.rec.flash=.6;
   if(best.val&&!capturedNote) tip('recdone',T('tipRec'));
 }
 function economyTick(dt){
   S.ev.noteFly=Math.max(0,(S.ev.noteFly||0)-dt);
-  if(S.rec.active>0){ S.rec.active-=dt; if(S.rec.active<=0){ S.rec.active=0; finishRec(); } }
+  if(S.rec.active>0){ if(S.night.mod2) recSample(); S.rec.active-=dt; if(S.rec.active<=0){ S.rec.active=0; finishRec(); } }
   else S.rec.cd=Math.max(0,S.rec.cd-dt);
   S.rec.flash=Math.max(0,(S.rec.flash||0)-dt);
   S.donate.cd=Math.max(0,S.donate.cd-dt); S.focus=Math.max(0,S.focus-dt);

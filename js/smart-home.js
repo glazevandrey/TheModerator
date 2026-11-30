@@ -5,10 +5,11 @@ function smartHome(kind){
   if(!toolOpen(kind)) return;   /* 22.11: a tool this night has not opened (layout.js) */
   if(!S.running||S.sh[kind]>0) return;
   S.sh[kind]=CD[kind]*(1-.15*upLv('speaker')); const st=S.st;
+  if(kind==='dog'&&S.wed&&S.wed.priv){ SFX.dog(); S.dogT=1.2; return; }   /* 24.11: Wednesday's scene decides what the bark does (wednesday.js) - no «he froze», Mia never wanders off */
   if(kind==='dog'){
     SFX.dog(); S.dogT=1.2; addPanic(4); say('force',T('m_dog'));
     if(st.stage==='window'||st.stage==='door'||st.stage==='closet'){ st.frozenT=6; floaty(T('f_freeze')); }
-    distract(.25);
+    if(!S.night.mod2) distract(.25);   /* ch1 v4: no random «she goes to check» during danger */
   } else if(kind==='steps'){
     SFX.steps(); addPanic(8); say('force',T('m_steps'));
     if(st.stage==='window'||st.stage==='door'||st.stage==='closet'){ stalkerRetreat(); floaty(T('f_step')); }

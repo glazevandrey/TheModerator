@@ -39,6 +39,7 @@ function avatarSVG(m){
 }
 
 function pushMsg(type,user,text,opts){
+  if(S&&S.privOnly) return {id:-1,type,user,text,st:'read',read:true};   /* 23.11: the private scene - the public chat is closed */
   const m={id:nextId++,type,user,text,t:S.t,banned:false,read:false};
   if(S.mimicNext){ m.mimic=S.mimicNext; S.mimicNext=null; }
   if(opts&&opts.acc) m.acc=opts.acc; /* internal account id (filter exemptions), separate from the shown nick */
@@ -77,6 +78,7 @@ function stalkerFlush(){
 }
 function stalkerSay(pool,opts){
   if(!S||!S.running)return {};
+  if(S.night.key==='mon')return {};   /* 24.11: on Monday he says nothing in chat - his first word is the private message at the end */
   if(S.tut.active)return stalkerEmit(pool,opts);
   stalkerPrune();const important=!!(opts&&opts.story);
   const signature=typeof pool==='string'?pool:pool.join('\n');
@@ -87,6 +89,7 @@ function stalkerSay(pool,opts){
 }
 
 function chatTick(dt){
+  if(typeof chapHold==='function' && chapHold()){ S.chatT=Math.max(S.chatT,.6); }   /* 23.11: Chapter 1 - quiet chat while a task points at a message */
   /* mod2 nights: background chat thins while Mia talks and almost stops in key moments (not queued - simply not generated);
      Friday's blind attack: no background chat at all, her ear and the sound lead */
   if(S.chatT-dt<=0){ const F=S.fri;
@@ -126,7 +129,7 @@ function chatTick(dt){
   stalkerFlush();
   st.msgT-=dt;
   if(st.msgT<=0){
-    st.msgT=rnd(16,26)*(1-.35*d);
+    st.msgT=rnd(16,26)*(1-.35*d)*(S.night.mod2?2:1);   /* 24.11: chapter 1 - his chat lines half as often (each one makes Mia react) */
     if(ev.breakChat && Math.random()<.4) stalkerSay(stalkerPool('broken'),{top:true});      // messages that break the order of the chat
     else if(ev.finale && d>.5 && Math.random()<.4) stalkerSay(stalkerPool('finale'));
     else if(st.stage!=='hidden') stalkerSay(Math.random()<.65?stalkerPool(st.stage):stalkerPool('general'));
@@ -135,11 +138,11 @@ function chatTick(dt){
   }
   // toxicity: trolls and spam left hanging poison the chat; at 100% viewers mass-report the stream (−1 trust)
   let pend=0; for(let i=S.chat.length-1;i>=0;i--){ const m=S.chat[i], a=S.t-m.t; if(a>24) break; if(!m.banned && a>4 && (m.type==='troll'||m.type==='spam')) pend++; }
-  S.tox=clamp(S.tox+((chatThreat()?0:pend*TOX.per*(DY().tox??1))-TOX.decay)*dt,0,100);
+  if(!S.hj) S.tox=clamp(S.tox+(((S.night.mod2?(S.ch1Quiet&&chatNear()):chatThreat())?0:pend*TOX.per*(DY().tox??1)*(S.night.mod2?(chatNear()?.65:1.3):1))-TOX.decay*(S.night.mod2?.5:1))*dt,0,100);   /* ch1 v3: under pressure toxicity grows at half speed instead of stopping */
   if(camp()) trustWarnTick();
   if(S.tox>35) tip('tox',T('tipTox'));
   if(S.tox>TOX.half) S.viewers=Math.max(300,S.viewers-dt*8*(S.tox-TOX.half)/50);
-  if(S.tox>=100){ S.tox=55; S.trust--; S.trustHit=1; S.shake=.3; SFX.wrong(); floaty(T('f_reports')); say('reports',T('m_reports'),8);
+  if(!S.hj&&S.tox>=100){ S.tox=S.night.mod2?25:55; S.trust--; S.trustHit=1; S.shake=.3; SFX.wrong(); floaty(T('f_reports')); say('reports',T('m_reports'),8);
     pushMsg('sys','',T('sysReports')).read=true; if(S.trust<=0){ if(camp()) trustLost(); else { endGame('tox'); return; } } }
   // Mia reads what moderators leave in chat
   if(typeof mod2On==='function'&&mod2On()){ mod2Tick(dt); return; } /* Steam slice: filter delay + visible glances instead of auto-read */
@@ -162,7 +165,8 @@ function ban(id){
   if(m.type==='troll'||m.type==='spam'){ S.stats.goodBans++; if(!camp()) S.hc+=10; S.tox=Math.max(0,S.tox-TOX.ban); SFX.ban(); if(!S.tut.active) memeSay('ban',.15,900); }
   else if(m.type==='stalker'){
     S.stats.himBans++; SFX.ban(); S.st.aggr=Math.min(2.4,S.st.aggr*1.08);   // +8% advance speed
-    later(()=>{ if(Math.random()<.5) stalkerSay(stalkerPool('angry')); }, 1500+Math.random()*2000);
+    if(!S.night.noStalker) later(()=>{ if(Math.random()<.5) stalkerSay(stalkerPool('angry')); }, 1500+Math.random()*2000);   /* 24.11: no extra lines on the scripted nights */
+  } else if(m.leak){ S.stats.goodBans++; SFX.ban(); if(typeof ch1LeakBan==='function') ch1LeakBan(m);   /* 24.11: removing a leak is the right call */
   } else {
     S.stats.wrongBans++; ruleWrongBan(); S.trust=Math.max(0,S.trust-1); addPanic(camp()?4:15,{force:true}); SFX.wrong(); S.shake=.3; S.trustHit=1;   /* 22.11: in the campaign a wrong ban hurts trust and mood, not panic */
     say('wrongban',T('m_wrong',{user:m.user}),4);
@@ -173,20 +177,25 @@ function ban(id){
 }
 /* 22.11: what Mia reading a troll or spam costs. Campaign: the stream gets toxic and viewers leave, Mia gets sad - no panic.
    The endless shift keeps the old panic. */
-function readTrollCost(mul){ mul=mul||1;
+function readTrollCost(mul){ if(S.hj) return; mul=mul||1;
   if(!camp()){ addPanic((S.tox>TOX.half?7:4)*mul); return; }
   S.tox=clamp(S.tox+6*mul,0,99); S.viewers=Math.max(300,S.viewers-Math.round(rnd(4,12)*mul)); }
 /* 22.11: trust at zero no longer ends a campaign night: Mia stops listening to the mod («Показать Мие» does nothing) */
 /* 23.11 (playtest: the chat had no price): in the campaign trust 0 ends the night - Mia takes the mod access away.
    Never by surprise: two noticeable warnings come first (high toxicity, trust down to 1). */
-function chatThreat(){ const st=S.st; return !!(st && st.stage!=='hidden' && st.p>.3); }
+function chatThreat(){ const st=S.st; if(!(st && st.stage!=='hidden' && st.p>.3)) return false;
+  if(!S.night.mod2||S.ch1Quiet) return true;   /* old nights, and Chapter 1's first-approach lesson: the chat waits */
+  /* 24.11 (ch1 v3): defense and moderation overlap - but never more than one urgent line (troll / spam) at a time */
+  for(let i=S.chat.length-1;i>=0;i--){ const m=S.chat[i]; if(S.t-m.t>20) break; if(!m.banned&&(m.type==='troll'||m.type==='spam')) return true; }
+  return false; }
+function chatNear(){ const st=S.st; return !!(st && st.stage!=='hidden' && st.p>.3); }
 function trustWarnTick(){ const W=S.trustWarn||(S.trustWarn={});
   if(S.tox>=70 && !W.tox){ W.tox=true; say('force',T('m_toxWarn'),0); floaty(T('f_toxWarn')); }
   if(S.tox<40) W.tox=false;
   if(S.trust===1 && !W.last){ W.last=true; later(()=>{ if(S&&S.running) say('force',T('m_trustLast'),0); },1500); } }
 function trustLost(){ S.trust=0; if(S.distrust) return; S.distrust=true; stat('campaign/fired/'+S.night.key);
   say('force',T('m_fired'),0); later(()=>{ if(S&&S.running&&!S.over) endGame('fired'); },3200); }
-function banSelected(){ if(typeof FIN!=='undefined' && FIN.active && FIN.phase===6){ finSelfBan(); return; } if(S && S.selected!=null) ban(S.selected); else { const b=$('actBan'); b.classList.add('nope'); setTimeout(()=>b.classList.remove('nope'),400); } }
+function banSelected(){ if(S&&S.hj) return; if(typeof FIN!=='undefined' && FIN.active && FIN.phase===6){ finSelfBan(); return; } if(S && S.selected!=null) ban(S.selected); else { const b=$('actBan'); b.classList.add('nope'); setTimeout(()=>b.classList.remove('nope'),400); } }
 function selectMsg(id){ if(!S) return; S.selected = S.selected===id?null:id; list.querySelectorAll('.msg.sel').forEach(x=>x.classList.remove('sel')); if(S.selected!=null){ const el=list.querySelector(`[data-id="${id}"]`); if(el) el.classList.add('sel'); } }
 
 // ---- DOM
@@ -204,10 +213,12 @@ function renderMsg(m,top){
 function banAnim(m){
   const el=list.querySelector(`[data-id="${m.id}"]`); if(!el) return;
   el.classList.remove('sel'); el.classList.add('banning');
-  setTimeout(()=>{ el.classList.remove('banning'); el.classList.add('deleted'); el.innerHTML=`<span class="t">${esc(T('deleted'))} · ${esc(m.user)}</span>`; },380);
+  setTimeout(()=>{ el.classList.remove('banning'); el.classList.add('deleted','cl-gone'); el.innerHTML=`<span class="t">${esc(T('deleted'))} · ${esc(m.user)}</span>`;
+    setTimeout(()=>el.classList.remove('cl-gone'),1100); },380);   /* 26.11: the removed line glows for ~1 s */
 }
 list.addEventListener('click',e=>{
   const el=e.target.closest('.msg'); if(!el||el.classList.contains('deleted')) return;
+  { const m=S&&S.chat.find(x=>x.id===+el.dataset.id); if(!m||m.type==='sys'||m.isMod||m.noAct) return; }   /* 24.11: system lines, DMs and the mod's own words have no Ban/Show row */
   const b=e.target.closest('[data-px]');
   if(b){ e.preventDefault(); if(paused) return; const id=+el.dataset.id; if(b.dataset.px==='ban'){ ban(id); return; } if(S.selected!==id) selectMsg(id); mod2Act('pin'); return; }
   selectMsg(+el.dataset.id);

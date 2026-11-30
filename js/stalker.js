@@ -26,7 +26,7 @@ function beginApproach(){
   S.fxPass=0;const st=S.st, d=DY(), key=st.next||pickRoute(); st.route=ROUTES[key]; st.next=null; st.cued=false;
   st.red = !S.tut.active && Math.random()<(d.red||0); st.litSaid=false;
   if(key==='B') tip('routeB',T('tipRouteB'));
-  enterStage(st.route[0],.05);
+  enterStage(st.route[0],DY().enterP||.05);   /* ch1 v5: he comes in further, so the light has to hold him */
   if(!S.tut.active && Math.random()<(d.decoy||0)){ // a shape somewhere else, with no eyes
     const zs=['window','door','closet'].filter(z=>z!==st.route[0] && !(z==='window'&&S.blinds.closed));
     if(zs.length) S.decoy={zone:pick(zs),t:rnd(9,14),lit:0};
@@ -73,7 +73,7 @@ function stalkerTick(dt){
     rate = .065 * base;
     if(m==='BOOST'){ st.lit+=dt; if(st.lit>.5 && !st.litSaid){ st.litSaid=true; floaty(T('f_redLight')); S.glitch=.2; } }
   } else if(m==='BOOST'){
-    st.boostT+=dt; rate = st.boostT<.4 ? 0 : -.12;
+    st.boostT+=dt; rate = st.boostT<.4 ? 0 : -.12*(DY().push||1);   /* ch1 v5: push<1 - BRIGHT holds him back for seconds, heat matters */
     if(st.boostT>adaptAt() && !S.tut.active){   // it adapts to the light and lunges
       st.p+=.28; st.boostT=0; S.glitch=.3; SFX.thud(); S.shake=.25; floaty(T('f_lunge'));
       stalkerSay(stalkerPool('lunge')); tip('adapt',T('tipAdapt'));

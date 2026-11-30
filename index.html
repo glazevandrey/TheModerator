@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/playtest-clarity.css">
 <link rel="stylesheet" href="css/narrative.css">
 <link rel="stylesheet" href="css/moderation.css">
-<link rel="stylesheet" href="css/layout.css?v=2311u">
+<link rel="stylesheet" href="css/layout.css?v=2411i">
 <!-- boot loader (12.11): painted before the ~5 MB of embedded art / music / code arrives, removed in boot() -->
 <style>#boot{position:fixed;inset:0;z-index:9999;background:#141016;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s;font:700 15px/1 system-ui,sans-serif;letter-spacing:.22em;color:#8e8597}
 #boot svg{width:84px;height:84px}#boot .d{transform-origin:50px 50px;animation:bootP 1.4s ease-in-out infinite}#boot .w{transform-origin:50px 50px;animation:bootW 1.4s ease-out infinite}
@@ -24,7 +24,6 @@
 #boot.off{opacity:0;pointer-events:none}
 #boot .bar{width:240px;height:6px;border-radius:3px;background:#2a2430;overflow:hidden}#boot .bar i{display:block;height:100%;width:0;background:#d9443c;border-radius:3px;transition:width .25s}</style>
 <div id="boot"><svg viewBox="0 0 100 100"><circle class="w" cx="50" cy="50" r="33" fill="none" stroke="#d9443c" stroke-width="3"/><circle cx="50" cy="50" r="33" fill="none" stroke="#f1e8d8" stroke-width="7"/><circle class="d" cx="50" cy="50" r="16" fill="#d9443c"/></svg><b id="bootT">LOADING</b><div class="bar"><i id="bootB"></i></div></div>
-<script>window.TM_DEMO=true; window.TM_JAM=true;   /* Game Off 2026 build: index.html opens the two-night version, it ends as «Chapter 1» */</script>
 <script>(function(){ var t=document.getElementById('bootT'), w=/^(ru|uk|be|kk|uz)/i.test(navigator.language||'')?'ЗАГРУЗКА':'LOADING'; t.textContent=w;
  window.__bp=function(p){ var b=document.getElementById('bootB'); if(!b) return; p=Math.min(1,Math.max(0,p)); b.style.width=Math.round(p*100)+'%'; t.textContent=w+' '+Math.round(p*100)+'%'; }; })();</script>
 
@@ -226,7 +225,7 @@
   <div class="overlay" id="ovPause" hidden><div class="paper small pausecard"><h2 data-i18n="paused">PAUSED</h2><p class="sub" data-i18n="pausedSub"></p>
     <button class="pbtn ban playbtn" id="resumeBtn" type="button"><b>▶ <span data-i18n="resume">Resume</span></b></button>
     <button class="pbtn plain" id="rlEvBtn" type="button" hidden></button><button class="pbtn plain" id="rlHowBtn" type="button"></button>
-    <div class="vols"><label class="vol"><span data-i18n="musicV">♪ Music</span><input type="range" id="volMus" min="0" max="100" step="5"><i id="volMusN">100%</i></label><label class="vol"><span data-i18n="sfxV">🔊 Sounds</span><input type="range" id="volSfx" min="0" max="100" step="5"><i id="volSfxN">100%</i></label></div>
+    <div class="vols"><label class="vol"><span data-i18n="musicV">♪ Music</span><input type="range" id="volMus" min="0" max="100" step="5"><i id="volMusN">100%</i></label><label class="vol"><span data-i18n="sfxV">🔊 Sounds</span><input type="range" id="volSfx" min="0" max="100" step="5"><i id="volSfxN">100%</i></label><label class="vol"><span data-i18n="voiceV">🗣 Mia's voice</span><input type="range" id="volVoice" min="0" max="100" step="5"><i id="volVoiceN">80%</i></label></div>
     <div class="prow"><button class="pbtn plain fsbtn" type="button"><b class="fsLbl">Fullscreen</b></button></div>
     <div class="langsw" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="ru">Русский</button></div>
     <button class="pbtn plain sm" id="quitBtn" type="button"><b data-i18n="quit">Menu</b></button><div id="rlHow" hidden></div></div></div>
@@ -287,8 +286,12 @@
 <script src="js/i18n-meta.js"></script>
 <script src="js/lines.js"></script>
 <script src="js/vox.js"></script>
+<script src="js/mia-voice-bank.js"></script>
+<script src="js/mia-lines.js"></script>
+<script src="js/mia-mumble.js"></script>
 <script src="js/musicdata.js"></script>
 <script src="js/sfxdata.js"></script>
+<script src="js/sfx6.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/scare.js"></script>
 <script src="js/memes.js"></script>
@@ -316,12 +319,21 @@
 <script src="js/ui-motion.js"></script>
 <script src="js/moderation.js"></script>
 <script src="js/game.js"></script>
+<script src="js/miavoice.js"></script>
 <script src="js/friday.js"></script>
 <script src="js/friday-photo.js"></script>
 <script src="js/friday-blind.js"></script>
 <script src="js/monday.js"></script>
 <script src="js/tuesday.js"></script>
+<script src="js/wednesday.js"></script>
+<script src="js/ch1.js"></script>
+<script src="js/flat.js"></script>
+<script src="js/ch1v3.js"></script>
 <script src="js/dm.js"></script>
+<script src="js/ch1v4.js"></script>
+<script src="js/ch1v5.js"></script>
+<script src="js/ch1v6.js"></script>
+<script src="js/ch1-lines.js"></script>
 <script src="js/layout.js"></script>
 <!-- 22.11.2026: the v2 look - drawing modules only (room v3 + door, new Mia, window and blinds, closet, desk and mug,
      drinking and typing, round eyes, calm stretches, subtitles and tone, the stalker dark under BRIGHT).
@@ -330,6 +342,8 @@
 <script>window.DV2_BASE="v2/door/"; window.MV2_BASE="v2/mia/"; window.WV2_BASE="v2/window/"; window.CL1_BASE="v2/closet/"; window.MUG_BASE="v2/desk/"; window.DRK_BASE="v2/drink/"; window.TYP_BASE="v2/typing/"; window.RL_BASE="v2/rules/";</script>
 <script src="v2/door/door-v2.js"></script>
 <script src="v2/mia/mia-v2.js"></script>
+<script src="v2/mia/rig/mrig-meta.js"></script>
+<script src="v2/mia/mia-rig.js"></script>
 <link rel="stylesheet" href="v2/ui/theme-b.css">
 <link rel="stylesheet" href="v2/ui/theme-b2.css">
 <link rel="stylesheet" href="v2/ui/layout.css">
@@ -348,7 +362,11 @@
 <script>/* the night journal for playtests (wraps game functions to record them) - only with ?dev */
 if(/[?&]dev\b/.test(location.search)) document.write('<scr'+'ipt src="v2/telemetry/'+'fri-log.js"></scr'+'ipt>');   /* split so the build inliner leaves it alone */</script>
 <script src="v2/release.js"></script>
+<script src="v2/present/depth-v1.js"></script>
+<link rel="stylesheet" href="css/fx.css">
+<script src="js/fx.js"></script>   <!-- 26.11: interface juice (jam blocks 3-4) -->
+<script>/* 28.11: index.html?anim - the animation lab (js/dev-animlab.js, not in the jam build) */ if(/[?&]anim\b/.test(location.search)){ var s=document.createElement('script'); s.src='js/dev-'+'animlab.js'; document.body.appendChild(s); }</script>
 <style>/* dev (?dev): the folded test panel (H / ⚙ окно); ui_v5/layout.css hides #wv2 */
 html body #wv2{display:flex!important}html body.wv2-clean #wv2{display:none!important}html body.wv2-clean #cl1Btn{display:none}
-#dv2,#mv2,#demoBar{display:none!important}</style>
+#dv2,#mv2{display:none!important}</style>
 

@@ -1,7 +1,7 @@
 "use strict";
 // ======================= UI: reads the game state and updates the screen =======================
 const $=id=>document.getElementById(id);
-let captionTimer=0, hl=null;
+let captionTimer=0, captionVoice=null, hl=null;
 
 // --- fit the 1536×1024 stage into any window without scrollbars
 // Desktop: 1536×1024 desk scene. Phones in landscape: a compact 1280×600 console with bigger controls.
@@ -33,13 +33,22 @@ window.addEventListener('resize',()=>{ fitStage(); try{ placeCallout(); }catch(e
 const SAYK={key:'',at:-1e9};
 function say(key,text,cool=8){
   if(S){ SAYK.key=String(key||''); SAYK.at=S.t; }
-  if(!S||S.tut.active) return; const now=S.t;
+  if(!S||S.tut.active||!text) return; const now=S.t;
+  if(S.privOnly && !/^priv/.test(String(key||''))) return;   /* 23.11: the private scene - only her scripted whispers */
+  if(S.mia&&S.mia.awayT>0&&S.mia.awayScripted&&!/^(mon|tue|wed|priv)/.test(String(key||''))) return;
+  if(key==='talk'&&S.wed&&S.wed.v3&&['click','in','hold','end'].includes(S.wed.v3.phase)) return;   /* ch1 v3: no small talk once he is inside */
+  if(S.tue&&S.tue.exit&&!/^(mon|tue|wed|priv)/.test(String(key||''))) return;   /* 24.11 (day): no chat small talk while she is getting away from the window */   /* 24.11: she is away from the desk - no generic remarks about the lamps, the camera or the chat */
   if(S.running&&S.storyCaptionUntil>now&&key!=='story')return;
   if(S.mia.last[key]!==undefined && now-S.mia.last[key]<cool) return;
   if(now-S.mia.lineT<2.2 && key!=='force') return;
   S.mia.last[key]=now; S.mia.lineT=now;
-  const show=()=>{ const el=$('caption');el.classList.toggle('story-key',key==='story'); el.innerHTML='<b>'+(LANG==='ru'?'Мия':'Mia')+':</b> '+esc(text); el.hidden=false; captionTimer=4.2; mumble(Math.min(14,Math.max(3,Math.round(String(text).length/5)))); };
-  show();
+  const el=$('caption');
+  el.classList.toggle('story-key',key==='story');
+  el.innerHTML='<b>'+(LANG==='ru'?'Мия':'Mia')+':</b> '+esc(text);
+  el.hidden=false;
+  captionTimer=Math.max(4.2,Math.min(8,1+String(text).length/18));
+  captionVoice={};
+  miaSpeak(text,{key,caption:captionVoice});
 }
 function tipKeyOf(text){ for(const L of ['en','ru']) for(const k in STR[L]) if(STR[L][k]===text) return k; return null; }
 /* this night's tips, for pause → «Как играть» (reset in start()) */
@@ -54,7 +63,8 @@ function tip(id,text){ if(!S||S.tipsDone[id]||S.tut.active) return;
 /* on-video hint captions (sound cue, breaker, blinds): easy only, and each one only on the first night it comes up (remembered in PROG.hintSeen) */
 function hintOk(k){ if(!S||S.night.diff!=='easy'||S.night.endless) return false; const H=PROG.hintSeen=PROG.hintSeen||{}, n=S.night.key;
   if(H[k]===undefined){ H[k]=n; saveProg(); } return H[k]===n; }
-function floaty(t){ const el=$('floaty'); el.textContent=t; el.classList.add('show'); S.floatT=2.2; }
+const SHOW_RETREAT_NOTICE=new URLSearchParams(location.search).has('retreatNotice');
+function floaty(t){ if(!SHOW_RETREAT_NOTICE&&t===T('f_gone')) return; const el=$('floaty'); el.textContent=t; el.classList.add('show'); S.floatT=2.2; }
 // tutorial card: sits over the chat (or over the bottom of the video for chat steps) so it never hides him or the controls
 function callout(t,k,opt){
   opt=opt||{}; $('calloutText').textContent=t; $('calloutKey').textContent=MOBILE?'':(k||''); $('calloutKey').hidden=MOBILE||!k;
@@ -113,14 +123,14 @@ function hud(dt){
   $('actDonate').disabled=!S.running||S.hc<donateCost()||S.donate.cd>0;
   const rb=$('actRec'); rb.disabled=!S.running||S.rec.active>0||S.rec.cd>0; rb.classList.toggle('recording',S.rec.active>0);
   cd(rb,S.rec.cd,CD.rec);
-  $('actBan').disabled=!S.running && !(FIN.active&&FIN.phase===6); $('actBan').classList.toggle('armed',!!sel);
+  $('actBan').disabled=!!S.hj||(!S.running&&!(FIN.active&&FIN.phase===6)); $('actBan').classList.toggle('armed',!!sel);
   const cr=$('credits'); while(cr.children.length<S.maxTrust) cr.appendChild(document.createElement('i')); while(cr.children.length>S.maxTrust) cr.removeChild(cr.lastChild);
   [...cr.children].forEach((el,i)=>{ el.classList.toggle('off',i>=S.trust); });
   if(S.trustHit){ S.trustHit=0; const c=$('credits').children[S.trust]; if(c){ c.classList.remove('crack'); void c.offsetWidth; c.classList.add('crack'); } }
   // lamps
   for(const z of ZONES){
     const L=S.lamps[z], card=$('lamp-'+z), m=lampMode(z);
-    const motion = S.running && STAGE_LAMP[st.stage]===z;
+    const motion = S.running && (STAGE_LAMP[st.stage]===z || S.ch1Mv===z);   /* 24.11: S.ch1Mv - Wednesday's front door sensor */
     const adapting = motion && L.mode==='BOOST' && st.boostT>adaptAt()-2 && !S.tut.active;
     card.classList.toggle('burned',L.burned); card.classList.toggle('hot',!L.burned&&L.heat>80);
     const redHere = motion && st.red && st.stage!=='behind';
@@ -160,7 +170,13 @@ function hud(dt){
   $('recind').hidden=!(S.rec.active>0 && Math.floor(S.t*2)%2===0);
   $('focusbadge').hidden=!(S.focus>0); $('awaybadge').hidden=!(S.mia.awayT>0);
   if($('tip2').textContent!==$('tip').textContent) $('tip2').textContent=$('tip').textContent;
-  if(captionTimer>0){ captionTimer-=dt; if(captionTimer<=0) $('caption').hidden=true; }
+  if(captionTimer>0){
+    const voice=typeof MV!=='undefined'&&MV.line;
+    captionTimer-=dt;
+    if(voice&&captionVoice&&voice.caption===captionVoice&&A.ctx)
+      captionTimer=Math.max(captionTimer,voice.end-A.ctx.currentTime+.25);
+    if(captionTimer<=0) $('caption').hidden=true;
+  }
   if(S.floatT>0){ S.floatT-=dt; if(S.floatT<=0) $('floaty').classList.remove('show'); }
 }
 /* blinds: big button on the window lamp. shut = time left closed, cooldown = fill + seconds, call = pulse when he is at the window */
@@ -168,7 +184,7 @@ function blindsHud(){
   const b=S.blinds, bb=$('actBlinds'), st=S.st, max=8+3*upLv('blinds');
   const cool=!b.closed&&b.cd>0, ready=!b.closed&&!cool&&!b.jammed;
   $('blindsLbl').textContent=T(document.documentElement.classList.contains('lvC')?'blindsOpen':b.jammed&&!b.closed?'blindsJam':b.closed?'blindsClosed':'blindsOpen');   /* 23.11: in layout C the state is in the status line under the name */
-  $('blindsT').textContent= b.closed?Math.ceil(Math.max(0,b.timer)) : cool?Math.ceil(b.cd)+(LANG==='ru'?' с':'s') : '';
+  $('blindsT').textContent= b.closed?(b.timer>100?'':Math.ceil(Math.max(0,b.timer))) : cool?Math.ceil(b.cd)+(LANG==='ru'?' с':'s') : '';
   bb.classList.toggle('shut',b.closed); bb.classList.toggle('cool',cool); bb.classList.toggle('jam',!!b.jammed&&!b.closed);
   bb.classList.toggle('call', S.running && ready && ((st.stage==='window' && st.p<=.5) || S.winOpen || (S.cueZ==='window'&&S.cueT>0)));
   bb.disabled=!S.running||cool;
@@ -197,7 +213,7 @@ function evIsPhoto(){ return !!(S&&S.night&&S.night.key==='fri'); }
 function pauseEvSync(){ const b=$('rlEvBtn'); if(!b) return; b.hidden=!(S && S.ev && S.ev.noteRec && !S.over);
   b.innerHTML='<b>'+(evIsPhoto()?'🔍 ':'📄 ')+esc(T(evIsPhoto()?'evidence_photo':'evidence_read'))+'</b>'; }
 function pauseHowFill(){ const btn=$('rlHowBtn'), box=$('rlHow'); if(!btn||!box) return;
-  btn.innerHTML='<b>? '+esc(box.hidden?T('rl_how'):T('rl_back'))+'</b>';
+  btn.innerHTML='<b>'+(box.hidden?'? ':'← ')+esc(box.hidden?T('rl_how'):T('rl_back'))+'</b>';
   if(box.hidden) return;
   box.innerHTML=`<h3>${esc(T('howto'))}</h3><ul>${T('rulesShort')}</ul><h3>${esc(T('rl_mod'))}</h3><ul>${T('rl_modList')}</ul>`+
     `<h3>${esc(T('rl_keys'))}</h3><p class="keys">${esc(T('keys'))}</p>`+

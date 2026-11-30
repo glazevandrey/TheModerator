@@ -345,20 +345,25 @@ function render(){
   ctx.globalCompositeOperation='source-over';
   /* scares: eyes flash in a corner that just went dark; a face fills the frame for a few frames; white flash */
   if(S.fxEyes){ const P={window:[58,70,1.5],closet:[160,56,1.7],door:[264,56,1.8]}[S.fxEyes.zone]; if(P) eyes.push({x:P[0],y:P[1],s:P[2],zone:S.fxEyes.zone,fx:1}); }
-  if(S.fxFace>0){ ctx.save(); ctx.globalAlpha=.92; figure(ctx,160,62,3.6); ctx.restore(); eyes.push({x:160,y:60,s:3.6,zone:'behind',fx:1}); }
+  if(S.fxFace>0){ const fi=typeof V6!=='undefined'&&V6.img&&V6.img.behind;   /* 26.11 (author): the new figure, his own eyes, close to the lens */
+    if(fi){ const fh=H*2.1, fw=fh*fi.width/fi.height; ctx.save(); ctx.globalAlpha=.95; ctx.drawImage(fi,W/2-.505*fw,H*.42-.282*fh,fw,fh); ctx.restore(); }
+    else { ctx.save(); ctx.globalAlpha=.92; figure(ctx,160,62,3.6); ctx.restore(); eyes.push({x:160,y:60,s:3.6,zone:'behind',fx:1}); } }
   // eyes catch the light
   if(!S.over) for(const e of eyes){
     const m = e.zone==='chair'?'DIM' : e.zone==='behind'?lampMode('closet') : lampMode(e.zone);
     const a = e.fx ? .95 : {DEAD:.75,DIM:.6,STABLE:.4,BOOST:.14}[m]; const dx=2.6*e.s, ew=Math.max(1.2,1.5*e.s), eh=e.s>1.3?1.6:1;
     const red = S.st.red && e.zone===S.st.stage && e.zone!=='behind';
-    ctx.fillStyle = red ? `rgba(240,64,52,${Math.max(a,.7)})` : `rgba(236,236,220,${a})`; ctx.fillRect(e.x-dx-.6,e.y,ew,eh); ctx.fillRect(e.x+dx-.6,e.y,ew,eh);
+    ctx.fillStyle = red ? `rgba(240,64,52,${Math.max(a,.7)})` : `rgba(236,236,220,${a})`; if(!e.one) ctx.fillRect(e.x-dx-.6,e.y,ew,eh); ctx.fillRect(e.x+dx-.6,e.y,ew,eh);
   }
   if(S.fxFlash>0){ ctx.fillStyle=`rgba(255,250,240,${Math.min(.7,S.fxFlash*2.6)})`; ctx.fillRect(0,0,W,H); }
   if(S.alarmT>0 && Math.sin(S.t*16)>0){ ctx.fillStyle='rgba(183,68,63,.2)'; ctx.fillRect(0,0,W,H); }
   if(S.rec.flash>0){ ctx.fillStyle=`rgba(255,250,235,${S.rec.flash*.5})`; ctx.fillRect(0,0,W,H); }
   // film noise, glitches
   ctx.globalAlpha=.039+(S.glitch>0?.14:0)+(S.st.stage==='behind'?.06:0); ctx.drawImage(noises[frame%4],0,0); ctx.globalAlpha=1;
-  if(S.glitch>0){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); for(let i=0;i<5;i++){ const y=(Math.random()*feed.height)|0, h=(8+Math.random()*48)|0, dx=((Math.random()-.5)*90)|0; ctx.drawImage(feed,0,y,feed.width,h,dx,y,feed.width,h);} ctx.fillStyle='rgba(183,68,63,.12)'; ctx.fillRect(0,(Math.random()*feed.height)|0,feed.width,10); ctx.restore(); }
+  /* 27.11 (graphics A3): torn strips solid only for the first ~0.15 s of a glitch, then on about a third of the frames -
+     the clean frames in between let you actually see him (a long scare used to shred the picture for 1.5 s) */
+  if(S.glitch>(S.gPrev||0)+.01) S.gPk=S.glitch; S.gPrev=S.glitch;
+  if(S.glitch>0 && (S.glitch>(S.gPk||0)-.15 || Math.random()<.33)){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); for(let i=0;i<5;i++){ const y=(Math.random()*feed.height)|0, h=(8+Math.random()*48)|0, dx=((Math.random()-.5)*90)|0; ctx.drawImage(feed,0,y,feed.width,h,dx,y,feed.width,h);} ctx.fillStyle='rgba(183,68,63,.12)'; ctx.fillRect(0,(Math.random()*feed.height)|0,feed.width,10); ctx.restore(); }
 
 }
 // ---------- he takes her: hands on her shoulders, she is pulled out of frame, the chair keeps rocking
@@ -371,6 +376,8 @@ function drawHands(c,dx,dy){ c.fillStyle='#070608';
 function drawAvatar(cv){
   const c=cv.getContext('2d'); const k=cv.width/40; c.setTransform(k,0,0,k,0,0);
   c.fillStyle='#3a2e45'; c.fillRect(0,0,40,40);
+  const portrait=typeof MV2!=='undefined'&&MV2.img;
+  if(portrait){ c.drawImage(portrait,296,90,660,660,0,0,40,40); return; }
   const saved=S; S=S||newState(0);
   const m0={...S.mia}; S.mia.blink=0; S.mia.look=0; S.mia.surpriseT=0;
   c.save(); c.translate(20,27); c.scale(.62,.62); c.translate(-MIA.x,-MIA.y);
@@ -397,7 +404,7 @@ function drawMiaPulled(c,k){ // k: 0 → 1 while she is dragged out of frame
   c.restore(); }
 /* C1: small body motion over the single drawn frame — breathing, a flinch, a lean toward an event.
    Friday only for now. No rotation: the art is one flat picture, turning it reads as a puppet. */
-function miaMoOn(){ return typeof friOn==='function' && friOn(); }
+function miaMoOn(){ return typeof friOn==='function' && friOn() || !!(S&&S.miaMove); }   /* 24.11: S.miaMove - Tuesday, she moves away from the window */
 function miaMo(){ const m=S.mia; return m.mo||(m.mo={x:0,y:0,tx:0,ty:0,hold:0,fl:0,flP:0,lt:S.t}); }
 function miaLean(dx,dy,sec,gaze){ if(!miaMoOn()) return; const o=miaMo(); o.tx=dx; o.ty=dy||0; o.hold=sec||1.4; if(gaze){ S.mia.gaze=gaze; S.mia.gazeUntil=S.t+o.hold; } }
 /* her eyes on the threat: 'win' (screen-left) / 'door' (screen-right); only faces that have gaze frames */

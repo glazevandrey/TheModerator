@@ -43,7 +43,7 @@ function wv2Spr(){ const a=WV2.art.window_stalker; if(a) return { img:a, eye:WV2
    (the centre mullion is where the old one was: the face stays just right of it, like before).
    far (p 0): ~30 tall, eyes at y≈62, standing in the yard; close (p 1): ~112 tall, eyes at y≈35, face in the glass. */
 function wv2Pose(p,t,spr){ spr=spr||wv2Spr(); const h=30+82*Math.pow(p,1.15), w=h*(spr?spr.img.width/spr.img.height:.29);
-  const ex=wvX(235)+Math.sin(t*.7)*2*(1-p), ey=62-27*p;
+  const ex=wvX(S.st.wx!=null?S.st.wx:S.st.wcol==='L'?130:235)+Math.sin(t*.7)*2*(1-p), ey=62-27*p;   /* 24.11: st.wcol 'L' - the left column (Tuesday's second visit) */
   const E=spr?spr.eye:{x:.5,y:.087,gap:.0198};
   return { h, w, ex, ey, x0:ex-E.x*w, y0:ey-E.y*h, es:E.gap*h/2.6 }; }
 
@@ -151,7 +151,7 @@ function wv2Back(c){ const I=WV2.img; if(!I.room_winhole || !I.window_outside) r
   const handNow=WV2.slamT>0 && S.winOpen;   /* during the hand he is drawn once, leaning into the open column (wv2Front) */
   if(st.stage==='window' && !handNow){ const p=st.p, pa=WV2.art.window_stalker_palms, usePalmArt=pa&&p>.72, P=wv2Pose(p,t,spr); WV2.lastPose=P;
     /* 23.11: stepping back (st.leaving) he also fades, so he does not pop out at the smallest size */
-    const la=st.leaving?Math.max(0,Math.min(1,p/.3)):1; if(la<1){ c.save(); c.globalAlpha=la; }
+    const la=st.fade!=null?Math.max(0,Math.min(1,st.fade)):st.walk?1:st.leaving?Math.max(0,Math.min(1,p/.3)):1; if(la<1){ c.save(); c.globalAlpha=la; }   /* 24.11: st.fade - a scripted fade-out (tuesday.js) */
     const drawn = usePalmArt ? (()=>{ const E=WV2.ART.window_stalker_palms.eye, h=P.h*.62, w=h*pa.width/pa.height;
         return wv2Sprite(c,pa,P.ex-E.x*w,P.ey-E.y*h,w,h,{warm:wk,rim:WV2.rim?.45:0}); })()
       : wv2Sprite(c,spr&&spr.img,P.x0,P.y0,P.w,P.h,{warm:wk*(.35+.65*p),fade:spr?spr.fade:0,rim:WV2.rim?.5:0});
@@ -159,7 +159,8 @@ function wv2Back(c){ const I=WV2.img; if(!I.room_winhole || !I.window_outside) r
       eyes.push({x:P.ex,y:P.ey,s:P.es,zone:'window'});
       if(!S.tut.active&&['fri','sat','sun','mon2'].includes(DY().key)&&p>.45&&p<.72){   /* the phone in his hand (old rule, new spot) */
         const hx=P.x0+.70*P.w, hy=P.y0+.55*P.h, s=P.w/37; c.fillStyle='#11141b'; c.fillRect(hx,hy,3*s,5*s); c.fillStyle='rgba(131,155,180,.5)'; c.fillRect(hx+.4*s,hy+.5*s,2.2*s,3.7*s); }
-      if(p>.72 && !usePalmArt) wv2Palms(c,P,Math.min(1,(p-.72)/.12)); }
+      if(p>.72 && !usePalmArt) wv2Palms(c,P,Math.min(1,(p-.72)/.12));
+      if(typeof tueFigFx==='function') tueFigFx(c,P,p); }   /* 24.11: Tuesday - his phone, the torch, the camera flash, the sheet (tuesday.js) */
     if(la<1) c.restore(); }
   else if(S.fxPass>0){ const k=1-S.fxPass/2.4, h=34, w=h*(spr?spr.img.width/spr.img.height:.29), E=spr?spr.eye:{x:.5,y:.087,gap:.0198}, ex=wvX(40)+k*(wvX(300)-wvX(40)), ey=62;
     if(wv2Sprite(c,spr&&spr.img,ex-E.x*w,ey-E.y*h,w,h,{flat:.92,fade:spr?spr.fade:0})) eyes.push({x:ex,y:ey,s:E.gap*h/2.6,zone:'window'}); }
@@ -173,7 +174,9 @@ function wv2Back(c){ const I=WV2.img; if(!I.room_winhole || !I.window_outside) r
     c.fillStyle=g; if(S.winOpen){ c.fillRect(wvX(WV2.geo.colR[0]),wvY(gy0),wvX(gx1)-wvX(WV2.geo.colR[0]),wvY(gy1)-wvY(gy0)); } else c.fillRect(wvX(gx0),wvY(gy0),wvX(gx1)-wvX(gx0),wvY(gy1)-wvY(gy0)); }
   wv2Prints(c,dt);
   wv2Note(c);
+  if(typeof tueGlassFx==='function') tueGlassFx(c);   /* 24.11: Tuesday - the note left on the glass (under the blinds) */
   wv2Blinds(c);
+  if(typeof tueOverFx==='function') tueOverFx(c);   /* 24.11: Tuesday - a flash seen through shut blinds */
   c.restore(); }
 
 /* the open sash, room side. With window_sash_open.png (a transparent layer of room v3 size: the sash swung in + the outside

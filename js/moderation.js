@@ -89,7 +89,8 @@ function mod2Effect(m,aloud){
 /* a pause in her talk: no caption on screen and no story line holding it */
 function mod2FreeToTalk(){ return !(captionTimer>0) && !(S.storyCaptionUntil>S.t); }
 /* something is visibly coming for her: she watches it, she does not read chat aloud (silent glances go on - that is how warnings reach her) */
-function mod2Danger(){ const st=S.st; return S.scareT>0 || st.stage==='behind' || (st.stage!=='hidden' && st.p>.45); }
+function mod2Danger(){ const st=S.st;
+  return S.scareT>0 || st.stage==='behind' || (st.stage!=='hidden' && st.p>.45); }
 
 /* key moments: a story line, her question to the mod, a pinned message read aloud, a scripted caption.
    Her glances wait while she says it (at most 6 s for one moment), so she never «reads» a troll mid-sentence. */
@@ -151,7 +152,7 @@ function mod2Tick(dt){
 
 /* ---- player actions */
 /* her own reactions to the moderator win over a background line already on screen */
-function mod2Say(key,text){ if(!S) return; S.mia.lineT=-1e9; say(key,text,3); }
+function mod2Say(key,text){ if(!S) return; S.mia.lineT=-1e9; S.storyCaptionUntil=0; say(key,text,3); }   /* 23.11: a scripted line wins over a story beat (the doorbell request was lost under «moving in eight days») */
 /* she already read it and now it is gone:
    troll / spam / Stranger_99 and his imitators - ordinary moderation, nothing happens;
    a warning about the room - she gets suspicious and more anxious;

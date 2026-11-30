@@ -128,7 +128,7 @@ CHAT.ru.NORMAL.push('добрый вечер всем','привет из каз
   'я тоже сова','мия, скажи «мяу»','мяу','привет из белграда','спасибо за стрим','gg','хехе','+','++','это база','кайф','чат, как дела?','у меня всё норм',
   'мия, что на ужин было?','в субботу будет стрим?','лайк за кота на полке','наушники с ушками где брала?','голос такой приятный','кто тоже с телефона смотрит',
   'я из-за тебя не высыпаюсь лол','тихий вечер','свет у тебя такой тёплый','классная кружка','ты обещала историю в прошлый раз','мия, расскажи что-нибудь',':)',
-  'вау','мило','что за песня на фоне?','музыка топ, что за плейлист?','лоуфай на фоне идеален','давно тут не был','всем добрый ночи','чат, вы лучшие','спокойной ночи заранее');
+  'вау','мило','что за песня на фоне?','музыка топ, что за плейлист?','лоуфай на фоне идеален','давно тут не был','всем доброй ночи','чат, вы лучшие','спокойной ночи заранее');
 CHAT.ru.TOPIC={
   mon:['понедельник, держимся','кто тоже только с работы?','начало недели и сразу стрим, люблю','опять понедельник...','мия, как собеседование?','гирлянда новая? красиво'],
   tue:['у меня тоже свет моргал сегодня','вторник ничем не лучше','купи стабилизатор, серьёзно','лампы мигают или это у меня?','держи свечку на всякий','электрики, ау'],
@@ -311,14 +311,16 @@ function miaTalkTick(dt){
   S.talkT=rnd(16,26);
   const P=talkPool(), k=DY().key; let e=null;
   {
-    if(!e){ const free=P.night.filter(x=>!S.talkUsed[x.t]); if(free.length) e=freshLine(free,'talk:'+k); }
-    if(!e){ const free=P.talk.filter(x=>!S.talkUsed[x.t]); e=freshLine(free.length?free:P.talk,'smalltalk'); }
+    /* 24.11: no flower talk on Monday before the bouquet is in the room */
+    const noFl=k==='mon'&&!(S.mon&&S.mon.bell&&S.mon.bell.phase==='done'), okL=x=>!(noFl&&/пион|peon|букет|bouquet|цвет|flower/i.test(x.t));
+    if(!e){ const free=P.night.filter(x=>!S.talkUsed[x.t]&&okL(x)); if(free.length) e=freshLine(free,'talk:'+k); }
+    if(!e){ const free=P.talk.filter(x=>!S.talkUsed[x.t]&&okL(x)); e=freshLine(free.length?free:P.talk,'smalltalk'); }
     S.talkUsed[e.t]=1;
   }
   say('talk',e.t,0);
   if(!(e.c&&e.c.length)) memeSay('mia',.3,2200+Math.random()*1200);
   const g=S, cs=(e.c||[]).slice().sort(()=>Math.random()-.5).slice(0,Math.random()<.5?2:1);
-  cs.forEach((t,i)=>setTimeout(()=>{ if(S===g && S.running) pushMsg('normal',REGULARS[i%REGULARS.length],t); },1700+i*1400+Math.random()*900));
+  cs.forEach((t,i)=>setTimeout(()=>{ if(S===g && S.running && !(typeof chapHold==='function'&&chapHold())) pushMsg('normal',REGULARS[i%REGULARS.length],t); },1700+i*1400+Math.random()*900));
 }
 // regular viewers: now and then something about tonight
 function pickNormal(){ const L=C(), top=L.TOPIC&&L.TOPIC[DY().key]; return freshLine(top&&Math.random()<.45?top:L.NORMAL,'normal'); }
@@ -361,11 +363,11 @@ CHAT.en.NERVOUS.closet=['did the closet just open??',"someone's in the closet",'
 
 Object.assign(STR.ru,{ f_winOpen:'МИЯ ОТКРЫЛА ОКНО', f_surge:'СКАЧОК: ЛАМПА {z} +30% НАГРЕВА', ls_surge:'СКАЧОК!', ls_red:'СВЕТ НЕ ПУГАЕТ → ЗВУК', tag_first:'знакомство',
   tipSurge:'Скачок напряжения резко греет одну лампу. Если она уже горячая — переведи её на ОБЫЧНЫЙ, иначе перегорит.',
-  f_surgeOut:'СКАЧОК: ЛАМПА {z} ПОГАСЛА', clipSavedCamp:'момент записан · {label}', demoEndTitle:'ДЕМО ОКОНЧЕНО', chapEndTitle:'ГЛАВА 1 ЗАВЕРШЕНА', chapEndSub:'Спасибо, что посидел с Мией. Дальше — среда, и в её комнате будет уже не так спокойно. Продолжение в работе.', demoEndSub:'Спасибо, что посидел с Мией. Дальше — среда, и в её комнате будет уже не так спокойно.', demoWish:'Добавить в список желаемого в Steam', demoSoon:'Скоро в Steam', demoMenu:'В меню', demoNext:'Что дальше', m_distrust:'модер, ты вообще что делаешь? ладно… дальше я сама', f_distrust:'МИЯ БОЛЬШЕ НЕ СЛУШАЕТ МОДЕРА', tipSurgeOut:'Скачок напряжения на пару секунд гасит лампу. Свет вернётся сам.',
+  f_surgeOut:'СКАЧОК: ЛАМПА {z} ПОГАСЛА', clipSavedCamp:'момент записан · {label}', storyEndTitle:'ТРИ НОЧИ ПОЗАДИ', storyEndSub:'Спасибо, что был рядом с Мией.', backToMenu:'В меню', m_distrust:'модер, ты вообще что делаешь? ладно… дальше я сама', f_distrust:'МИЯ БОЛЬШЕ НЕ СЛУШАЕТ МОДЕРА', tipSurgeOut:'Скачок напряжения на пару секунд гасит лампу. Свет вернётся сам.',
   tt_tox:'Тролли и спам, которых ты не забанил, копятся: растёт ТОКСИЧНОСТЬ чата. На 100% зрители кидают жалобы, и ты теряешь ★ доверие. Не забывай про чат.' });
 Object.assign(STR.en,{ f_winOpen:'MIA OPENED THE WINDOW', f_surge:'SURGE: {z} LAMP +30% HEAT', ls_surge:'SURGE!', ls_red:'LIGHT WON\'T STOP IT → SOUND', tag_first:'first night',
   tipSurge:'A power surge heats one lamp up. If it is already hot, set it to NORMAL or it will burn out.',
-  f_surgeOut:'SURGE: {z} LAMP WENT OUT', clipSavedCamp:'moment recorded · {label}', demoEndTitle:'END OF DEMO', chapEndTitle:'CHAPTER 1 COMPLETE', chapEndSub:'Thanks for keeping Mia company. Next is Wednesday, and her room won’t stay this calm. The next chapter is in the works.', demoEndSub:'Thanks for keeping Mia company. Next is Wednesday, and her room won’t stay this calm.', demoWish:'Add to your Steam wishlist', demoSoon:'Coming soon to Steam', demoMenu:'Main menu', demoNext:'What’s next', m_distrust:"mod, what are you even doing? fine… i'll handle it myself", f_distrust:'MIA NO LONGER LISTENS TO THE MOD', tipSurgeOut:'A power surge puts a lamp out for a few seconds. The light comes back by itself.',
+  f_surgeOut:'SURGE: {z} LAMP WENT OUT', clipSavedCamp:'moment recorded · {label}', storyEndTitle:'THREE NIGHTS COMPLETE', storyEndSub:'Thanks for staying with Mia.', backToMenu:'Main menu', m_distrust:"mod, what are you even doing? fine… i'll handle it myself", f_distrust:'MIA NO LONGER LISTENS TO THE MOD', tipSurgeOut:'A power surge puts a lamp out for a few seconds. The light comes back by itself.',
   tt_tox:"Trolls and spam you don't ban pile up: chat TOXICITY rises. At 100% viewers mass-report the stream and you lose a ★ trust credit. Keep an eye on the chat." });
 
 Object.assign(STR.ru,{ f_breaker:'ПРОБКИ: ЯРКИЙ — ТОЛЬКО ОДНА ЛАМПА', tipBreaker:'Пробки не тянут две лампы на ЯРКИЙ: включишь вторую — первая вернётся на ОБЫЧНЫЙ. Угадывай, где он, по звуку и датчикам.' });

@@ -27,7 +27,8 @@ function eyvProxy(c){ return new Proxy(c,{
       return r; }; },
   set(t,k,v){ t[k]=v; if(k!=='globalCompositeOperation') for(const o of EYV.active){ try{ o.x[k]=v; }catch(e){} } return true; } }); }
 /* the eye's two points, as render.js places its two rectangles */
-function eyvPts(e){ const dx=2.6*e.s, ew=Math.max(1.2,1.5*e.s), eh=e.s>1.3?1.6:1; return [[e.x-dx-.6+ew/2,e.y+eh/2],[e.x+dx-.6+ew/2,e.y+eh/2]]; }
+function eyvPts(e){ const dx=2.6*e.s, ew=Math.max(1.2,1.5*e.s), eh=e.s>1.3?1.6:1; if(e.one) return [[e.x+dx-.6+ew/2,e.y+eh/2]];   /* 26.11: half a face round the door frame - one eye */
+  return [[e.x-dx-.6+ew/2,e.y+eh/2],[e.x+dx-.6+ew/2,e.y+eh/2]]; }
 function eyvGlyph(x,e){
   const m = e.zone==='chair'?'DIM' : e.zone==='behind'?lampMode('closet') : lampMode(e.zone);
   const a = e.fx ? .95 : ({DEAD:.75,DIM:.6,STABLE:.4,BOOST:.14}[m]??.4);

@@ -16,7 +16,7 @@ const SCR={buf:{},busy:false,budget:0,cool:0,peak:0,peakZone:null,knocked:false,
 const SC_TXT={
   ru:{fake:['…показалось, наверное','…что это было?','ой. соседи, наверное'],phone1:'ой… кто звонит в такое время? неизвестный номер…',phone2:'алло?.. алло? …кто это?',phone3:'…повесили. там кто-то дышал.',
       hook:['эм… вы видели?','что-то за окном прошло??','мия, окно…','это птица была? ночью??'],slam:'ЧТО ЭТО БЫЛО?!'},
-  en:{fake:['…probably nothing','…what was that?','oh. the neighbours, probably'],phone1:'huh… who\'s calling this late? unknown number…',phone2:'hello?.. hello? …who is this?',phone3:'…they hung up. someone was breathing.',
+  en:{fake:['…probably nothing','…what was that?','oh. the neighbors, probably'],phone1:'huh… who\'s calling this late? unknown number…',phone2:'hello?.. hello? …who is this?',phone3:'…they hung up. someone was breathing.',
       hook:['uh… did you see that?','something passed the window??','mia, the window…','was that a bird? at night??'],slam:'WHAT WAS THAT?!'}};
 function scT(){ return SC_TXT[LANG]||SC_TXT.en; }
 function scareLoad(){
@@ -37,7 +37,7 @@ function scareUse(){ SCR.budget--; SCR.cool=20; }
 function scareReset(){
   if(!SCARES||!S) return; scareLoad();
   const N=S.night||{}, ORD=['mon','tue','wed','thu','fri','sat','sun','mon2'], i=ORD.indexOf(N.key);
-  SCR.budget = S.tut.active ? 0 : N.endless ? 4 : [2,2,3,3,4,4,4,3][i]||2;
+  SCR.budget = S.tut.active||N.noScares ? 0 : N.endless ? 4 : [2,2,3,3,4,4,4,3][i]||2;   /* 24.11: noScares - Tuesday/Wednesday are scripted, no random fake-outs or phone calls */
   SCR.cool=12; SCR.peak=0; SCR.peakZone=null; SCR.knocked=false; SCR.whT=rnd(18,30); SCR.whN=0; SCR.phoneOn=false;
   SCR.fakeAt = rnd(.3,.65); SCR.phoneAt = (i>=2||N.endless) && Math.random()<.85 ? rnd(.35,.8) : -1; SCR.hookAt = N.key==='mon' ? 9 : -1;
   S.fxEyes=null; S.fxFace=0; S.fxPass=0; S.mia.phone=null; SCR.tutHook=false;

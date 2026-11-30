@@ -32,8 +32,8 @@ Object.assign(STR.ru,{
 });
 Object.assign(STR.en,{
   rl_hint:'TIP',
-  rl_spam:'ads, links and the same message over and over are spam. Select it and press «Ban».',
-  rl_troll:'insults and harassment of Mia get removed: press «Ban» by the message. A rude tone or a joke alone is not a reason.',
+  rl_spam:'ads, links and the same message over and over are spam. Select it and press "Ban".',
+  rl_troll:'insults and harassment of Mia get removed: press "Ban" next to the message. A rude tone or a joke alone is not a reason.',
   rl_wrong:'that was a regular viewer. Trust −1, Mia got scared, chat is upset. Read the whole message before banning.',
   rl_how:'How to play',
   rl_back:'Back to pause',
@@ -47,7 +47,7 @@ Object.assign(STR.en,{
   g_step:'TUTORIAL · {n}/6',g_skip:'Skip tutorial',g_next:'Start',g_resume:'Back to the stream',g_title:'FIRST SHIFT · TUTORIAL',g_finished:'YOU KNOW THE BASICS',
   g_intro:'You’re moderating Mia’s stream. Keep it going until midnight: deal with trolls, watch the window and keep her panic under control. Let’s try it one step at a time.',
   g_select:'Read the highlighted message: it insults Mia — a moderator removes that. Click it to select it.',
-  g_ban:'Now press «Ban» to the right of the message. Leave regular viewers alone: a wrong ban costs trust and scares Mia.',
+  g_ban:'Now press "Ban" to the right of the message. Leave regular viewers alone: a wrong ban costs trust and scares Mia.',
   g_light:'Someone’s at the window. Click BRIGHT under WINDOW or press 1 to push him back.',
   g_push:'Watch the MOTION bar shrink as the light pushes him back. Wait until it empties.',
   g_cool:'He’s backed off. Click NORMAL or press 1 again: BRIGHT is only needed while he is close. During a shift, 1, 2 and 3 brighten the window, closet and door lamps.',

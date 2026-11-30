@@ -28,13 +28,12 @@ const LIGHT={window:{x:62,y:70}, closet:{x:156,y:72}, door:{x:262,y:76}};
 const NIGHTS=[
   {key:'mon',  mod2:true, filter:false, noStalker:true, heat:.35, story:false, len:400, aggr:.70, wait0:14, waitMul:1.45, max:'window', bm:1, chat:2.0, troll:.55, pmul:.55, calm:1.3, adapt:false, rescue:true, cost:100, tox:.55, routes:{A:1}, inc:1.0, ev:{}},
   {key:'tue',  mod2:true, filter:false, noStalker:true, story:false,len:600, aggr:.80, wait0:20, waitMul:1.30, max:'door', bm:1,   chat:1.7, troll:.7,  pmul:.65, calm:1.1, adapt:false, rescue:true, cost:100, tox:.7, routes:{A:1}, hot:false, inc:1.0, ev:{}, mod:''},
-  {key:'wed',  story:true, len:230, aggr:0.70, wait0:20, waitMul:1.1, max:'behind', bm:1.0, chat:1.45,troll:.8,  pmul:.75, calm:.95, adapt:true,  rescue:true, cost:120, tox:0.6, routes:{A:.6,B:.4}, inc:.9,  ev:{chair:true,breakChat:true}},
-  {key:'thu',  story:false,len:240, aggr:0.80,wait0:18, waitMul:0.95, max:'behind', bm:1.15, chat:1.25,troll:.9,  pmul:.85, calm:.8,  adapt:true,  rescue:true, cost:120, tox:0.85, routes:{A:.45,B:.35,C:.2}, inc:.9,  ev:{}, mod:'cold'},
-  {key:'fri',  story:true, len:255, aggr:.76,wait0:16, waitMul:0.92,  max:'behind', bm:1.25, chat:1.1, troll:1,   pmul:.95, calm:.7,  adapt:true,  rescue:true, cost:130, tox:1, routes:{A:.4,B:.3,C:.3}, red:0, inc:.8,  ev:{note:true}, noteAt:55, mod2:true, hold:6, glance:[2,4], minFeed:1.5, off:['steps','alarm']},
-  {key:'sat',  story:false,len:265, aggr:.74,wait0:14, waitMul:0.86,  max:'behind', bm:1.3, chat:1.2, troll:1,   pmul:1.0, calm:.6,  adapt:true,  rescue:false,cost:150, tox:1, routes:{A:.35,B:.35,C:.3}, red:.3, hot:true, inc:.8,  ev:{}, mod:'raid'},
-  {key:'sun',  story:false,len:280, aggr:.76,wait0:12, waitMul:0.8,  max:'behind', bm:1.2, chat:1.0, troll:1,   pmul:1.05,calm:.55, adapt:true,  rescue:false,cost:150, tox:1, routes:{A:.3,B:.35,C:.35}, red:.25, decoy:.45, inc:.7,  ev:{}, mod:'blackout'},
-  {key:'mon2', story:true, len:300, aggr:.82,wait0:8,  waitMul:0.68,  max:'behind', bm:1.45, chat:.95, troll:1,   pmul:.92, calm:.5, adapt:true,  rescue:false,cost:150, tox:1.1, routes:{A:.25,B:.4,C:.35}, red:.25, decoy:.35, inc:.7,  ev:{boxes:true,finale:true}}
+  /* 24.11: Wednesday = the end of Chapter 1 (wednesday.js: the private scene that closed Tuesday until 23.11). The old Wednesday is NIGHT_WED_OLD below. */
+  {key:'wed',  mod2:true, filter:false, noStalker:true, noStory:true, story:false,len:900, aggr:.80, wait0:20, waitMul:1.30, max:'door', bm:1,   chat:1.7, troll:.7,  pmul:.65, calm:1.1, adapt:false, rescue:true, cost:100, tox:.7, routes:{A:1}, hot:false, inc:1.0, ev:{}, mod:''},
 ];
+/* 24.11: the full game's Wednesday before the three-night demo (story beats STORY.wed, «someone sits in the back of the room»).
+   Not in NIGHTS any more - kept here as it was, to bring back or move to another day. */
+const NIGHT_WED_OLD={key:'wed',  story:true, len:230, aggr:0.70, wait0:20, waitMul:1.1, max:'behind', bm:1.0, chat:1.45,troll:.8,  pmul:.75, calm:.95, adapt:true,  rescue:true, cost:120, tox:0.6, routes:{A:.6,B:.4}, inc:.9,  ev:{chair:true,breakChat:true}};
 // the separate tutorial: nothing moves unless a step makes it move, nothing can be lost
 const TUT_NIGHT={key:'tut', tox:0, story:false, len:99999, aggr:1, wait0:9999, waitMul:1, max:'behind', chat:3, troll:0, pmul:0, calm:0, adapt:false, rescue:false, cost:100, inc:0, ev:{}, tut:true};
 const ENDLESS_MODS=['surge','cold','raid','blackout',null,null];
@@ -116,16 +115,18 @@ function DY(){ return S.night; }
 /* 22.11.2026: the campaign is about attention and Mia; the endless shift keeps the survival systems
    (heat, adapt-lunge, HC, donations, shop upgrades). camp() = a campaign or tutorial night, not the endless shift. */
 function camp(){ return !!S && !S.night.endless; }
-/* demo build: Monday and Tuesday only, then «Demo over» with a wishlist button.
-   On with ?demo in the address or window.TM_DEMO=true set before the scripts (the demo build sets it). */
-const DEMO_BUILD=(typeof window!=='undefined')&&(window.TM_DEMO===true||/[?&]demo\b/.test(location.search));
-const DEMO_NIGHTS=2;                                   /* mon, tue */
-const STEAM_URL='';                                    /* the store page link, once it exists */
 function dprog(){ return clamp(S.t/S.len,0,1); }
 // the clock runs at one speed every night (1 stream minute = 5 s); longer nights simply start earlier (23:18 … 23:00)
 function streamMin(){ if(!S||S.len>3000) return S?Math.min(59,Math.floor(S.t/5)):0; const total=S.len/5; if(total>60) return Math.min(60,S.t/S.len*60);   /* 23.11: nights longer than 300 s start at 23:00 and stretch the hour */
   return Math.min(60,60-total+Math.min(total,S.t/5)); }
 function lampMode(z){ const L=S.lamps[z]; return L.burned||L.outT>0?'DEAD':L.mode; }
 function adaptAt(){ return S.night.adapt && !camp() ? 5.5-1.5*dprog() : 1e9; }   /* 22.11: no adapt-lunge in the campaign */
-function later(fn,ms){ const g=S; setTimeout(()=>{ if(S===g && S.running) fn(); },ms); }
+/* 24.11: a step that comes due during a pause waits for the resume (it used to be dropped - a scene could get stuck);
+   a new night or the end of this one still cancels it */
+function later(fn,ms){ const g=S; const go=()=>{ if(S!==g||S.over) return; if(S.running) fn(); else if(paused) setTimeout(go,250); }; setTimeout(go,ms); }
 const ARCHIVE=[];
+
+/* 24.11 (redesign): he leaves the window by walking sideways out of the frame (the window crop hides him), not by melting away */
+function stWalkOff(st,dt,speed){ st.leaving=true; st.walk=true; st.fade=null; if(st.wx==null) st.wx=st.wcol==='L'?130:235;
+  if(st.walkDir==null) st.walkDir=st.wx<175?-1:1; st.wx+=st.walkDir*(speed||38)*dt; st.p=Math.max(.12,st.p-dt*.02);
+  if(st.wx>325||st.wx<20){ st.stage='hidden'; st.p=0; st.wx=null; st.walk=false; st.walkDir=null; st.leaving=false; return true; } return false; }

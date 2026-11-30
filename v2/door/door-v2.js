@@ -61,7 +61,8 @@ function dv2QuadPath(c){ c.beginPath(); DV2.q.forEach(([x,y],i)=>i?c.lineTo(x,y)
           'door' (default): sized to the doorway like a person standing in it - head just under the lintel, ~0.85-1.0 of its height,
                             centred in the opening; it still grows a little as he comes closer (dp), like the old one.
           'old'           : the old door box mapped onto the new one (too big for this narrow, angled doorway). */
-    if(dp>0 && (DV2.stalker || decoy)){
+    const figOn=DV2.manual==null || S.st.stage==='door';   /* 23.11: a door opened by script is just a door - he is drawn only when he is there */
+    if(dp>0 && (DV2.stalker&&figOn || decoy)){ const fa=DV2.figA==null?1:DV2.figA;
       c.save(); dv2QuadPath(c); c.clip(); let ex,ey,es;
       if(DV2.fit==='door'){ const [tl,tr,br,bl]=DV2.q, cx=(tl[0]+tr[0])/2, top=(tl[1]+tr[1])/2, bot=(bl[1]+br[1])/2, hgt=bot-top;
         const D=DV2.deep?.62:1, S1=(.80+.15*dp)*hgt/119*D, hx=cx+1, hy=top+9*S1/D*(DV2.deep?2.6:1)+(1-dp)*4;   /* figure(): head at its origin, 119·s tall in all; deep = standing further down the corridor */
@@ -73,7 +74,8 @@ function dv2QuadPath(c){ c.beginPath(); DV2.q.forEach(([x,y],i)=>i?c.lineTo(x,y)
              Proportions are the PNG's own. Eyes: where the face is in this PNG (DV2.spriteEye). */
           /* alive (20.11, visual only): a slow sway and breath, feet stay planted; a soft contact shadow on the corridor floor */
           const sway=DV2.alive?Math.sin(S.t*.9)*.18:0, breath=DV2.alive?1+Math.sin(S.t*1.3)*.004:1;
-          const sh=(.52+.10*dp)*hgt*breath, sw=sh/breath*DV2.sprite.width/DV2.sprite.height, feet=top+.86*hgt, sx0=cx+DV2.spriteDX-sw/2+sway, sy0=feet-sh;
+          if(fa<1) c.globalAlpha=Math.max(0,fa);   /* 23.11: walking away down the corridor / coming back */
+          const sh=(DV2.figH!=null?DV2.figH:(.52+.10*dp))*hgt*breath*(DV2.figS||1), sw=sh/breath*DV2.sprite.width/DV2.sprite.height, feet=top+(DV2.figFeet!=null?DV2.figFeet:.86)*hgt,   /* 29.11: figH/figFeet - the finale walks him visibly towards her door (ch1v6.js) */ sx0=cx+DV2.spriteDX-sw/2+sway, sy0=feet-sh;
           if(DV2.alive){ const fx=sx0+.47*sw-sway*.6, g=c.createRadialGradient(fx,feet,0,fx,feet,sw*.62); g.addColorStop(0,'rgba(2,1,4,.8)'); g.addColorStop(.5,'rgba(2,1,4,.45)'); g.addColorStop(1,'rgba(2,1,4,0)');
             c.save(); c.translate(fx,feet); c.scale(1,.2); c.translate(-fx,-feet); c.fillStyle=g; c.fillRect(fx-sw*.62,feet-sw*.62,sw*1.24,sw*1.24); c.restore(); }
           dv2ThreatBox(c,sx0,sy0,sw,sh);
@@ -87,7 +89,7 @@ function dv2QuadPath(c){ c.beginPath(); DV2.q.forEach(([x,y],i)=>i?c.lineTo(x,y)
         if(decoy) shadowCoat(c,hx,hy,s); else if(has('stalker_door')) c.drawImage(IMG.stalker_door,hx-25*s,hy-12*s,50*s,110*s); else figure(c,hx,hy,s);
         ex=ql+(hx-ox0)*s1; ey=qt+(hy-.5-oy0)*s1; es=s*s1; }
       c.restore();
-      if(!decoy) eyes.push({x:ex, y:ey, s:es, zone:'door'}); }
+      if(!decoy && fa>.5 && DV2.spriteName!=='peek') eyes.push({x:ex, y:ey, s:es, zone:'door'}); }   /* 28.11 (author): the peek round the door frame has no drawn eye at all */
     /* 3. the room with the empty doorway */
     c.drawImage(I.room_doorhole,DV2.cam.x,DV2.cam.y,DV2.cam.w,DV2.cam.h);
     dv2LampPatches(c);   /* painted lamps of dead/dim game lamps go out */

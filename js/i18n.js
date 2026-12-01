@@ -8,7 +8,7 @@ const STR={
 en:{
   dayLbl_mon:'MON · NIGHT 1', dayLbl_wed:'WED · NIGHT 2', dayLbl_fri:'FRI · NIGHT 3', dayLbl_mon2:'MON · NIGHT 4',
   dayName_mon:'Monday', dayName_wed:'Wednesday', dayName_fri:'Friday', dayName_mon2:'Monday',
-  panicLbl:'PANIC', chatTitle:'CHAT', chatHint:'hover → BAN',
+  panicLbl:'PANIC', chatTitle:'CHAT', chatHint:'hover → BAN', chatLatest:'New ↓ {n}',
   chatFoot:'Hover over a message to ban it, or select it first.', chatFootSel:'Selected: {user} — press BAN (X)',
   hlBtn:'HIGHLIGHT MOMENT', banBtn:'BAN', trust:'TRUST', donate:'DONATE', toDonation:'to donation',
   lighting:'LIGHTING GRID', reconnect:'moderator: reconnecting… (weak signal)', blindsOpen:'BLINDS', blindsClosed:'SHUT', blindsJam:'JAMMED', fz:'FROZEN', tipBlindsHeat:'Window lamp getting hot? Use BLINDS in Smart Home (B) to hold him off while it cools.',
@@ -114,7 +114,7 @@ en:{
 ru:{
   dayLbl_mon:'ПН · НОЧЬ 1', dayLbl_wed:'СР · НОЧЬ 2', dayLbl_fri:'ПТ · НОЧЬ 3', dayLbl_mon2:'ПН · НОЧЬ 4',
   dayName_mon:'понедельник', dayName_wed:'среда', dayName_fri:'пятница', dayName_mon2:'понедельник',
-  panicLbl:'ПАНИКА', chatTitle:'ЧАТ', chatHint:'наведи → БАН',
+  panicLbl:'ПАНИКА', chatTitle:'ЧАТ', chatHint:'наведи → БАН', chatLatest:'Новые ↓ {n}',
   chatFoot:'Нажми на сообщение, потом большую кнопку БАН.', chatFootSel:'Выбрано: {user} — жми БАН (X)',
   hlBtn:'ЗАПИСАТЬ МОМЕНТ', banBtn:'БАН', trust:'ДОВЕРИЕ', donate:'ДОНАТ', toDonation:'до доната',
   lighting:'СВЕТ В КОМНАТЕ', reconnect:'модератор: переподключение… (слабый сигнал)', blindsOpen:'ЖАЛЮЗИ', blindsClosed:'ЗАКРЫТО', blindsJam:'ЗАЕЛО', fz:'ЗАМЕР', tipBlindsHeat:'Лампа окна перегревается. Нажми ЖАЛЮЗИ (на лампе окна или B): он уйдёт, а лампа отдохнёт.',

@@ -10,6 +10,7 @@ function update(dt){
   lightingTick(dt); economyTick(dt); smartHomeTick(dt);
   S.glitch=Math.max(0,S.glitch-dt); S.shake=Math.max(0,S.shake-dt); S.mia.surpriseT=Math.max(0,S.mia.surpriseT-dt);
   tutTick(dt); dayEventsTick(dt); storyTick(dt); if(camp()&&['mon','tue','wed'].includes(S.night.key)&&typeof ch1Tick==='function') ch1Tick(dt); if(S.night.key==='mon'&&camp()) monTick(dt); if(S.night.key==='tue'&&camp()) tueTick(dt); if(S.night.key==='wed'&&camp()&&typeof wedTick==='function') wedTick(dt);
+  if(!S.running) return;
   if(!S.night.noStalker||S.stalkerOn) stalkerTick(dt);   /* S.stalkerOn: a scripted scene lets the stalker system run (tuesday.js) */ if(!S.running||S.guide&&S.guide.active&&S.guide.kind==='red') return;
   chatTick(dt); miaTalkTick(dt);
   panicTick(dt); if(!S.running) return;

@@ -115,7 +115,9 @@ function hud(dt){
   const leds=$('activity').children, lit=Math.min(8,Math.round(S.rate*1.6));
   for(let i=0;i<8;i++) leds[i].className = i<lit ? (i>5?'r':i>3?'y':'g') : '';
   $('toxfill').style.width=Math.round(S.tox)+'%'; $('toxbar').classList.toggle('hot',S.tox>TOX.half); $('toxbar').classList.toggle('crit',S.tox>80);
-  $('newcount').textContent='+'+S.unread; $('newcount').classList.toggle('on',S.unread>0);
+  const latest=$('newcount');
+  latest.hidden=S.unread<=0;
+  if(!latest.hidden) latest.textContent=T('chatLatest',{n:S.unread});
   const sel=S.selected!=null?S.chat.find(m=>m.id===S.selected):null;
   $('chatfoot').textContent= sel ? T('chatFootSel',{user:sel.user}) : T('chatFoot');
   // actions
@@ -187,6 +189,7 @@ function blindsHud(){
   $('blindsT').textContent= b.closed?(b.timer>100?'':Math.ceil(Math.max(0,b.timer))) : cool?Math.ceil(b.cd)+(LANG==='ru'?' с':'s') : '';
   bb.classList.toggle('shut',b.closed); bb.classList.toggle('cool',cool); bb.classList.toggle('jam',!!b.jammed&&!b.closed);
   bb.classList.toggle('call', S.running && ready && ((st.stage==='window' && st.p<=.5) || S.winOpen || (S.cueZ==='window'&&S.cueT>0)));
+  bb.classList.toggle('red-lesson',S.running&&ready&&st.stage==='window'&&st.red&&S.t<st.redLessonUntil);
   bb.disabled=!S.running||cool;
   const f=bb.querySelector('.cd'); f.style.width=(b.closed?Math.min(100,Math.max(0,b.timer)/max*100) : cool?(1-b.cd/CD.blinds)*100 : 0)+'%';
 }
@@ -227,7 +230,13 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',(
 
 // --- chat hover pauses autoscroll
 $('chat').addEventListener('mouseenter',()=>{ chatHover=true; });
-$('chat').addEventListener('mouseleave',()=>{ chatHover=false; if(S) S.unread=0; list.scrollTop=list.scrollHeight; });
+$('chat').addEventListener('mouseleave',()=>{ chatHover=false; chatJumpToLatest(); });
+$('newcount').onclick=chatJumpToLatest;
+function chatJumpToLatest(){
+  if(S) S.unread=0;
+  $('newcount').hidden=true;
+  list.scrollTop=list.scrollHeight;
+}
 
 fitStage();
 

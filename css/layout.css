@@ -103,7 +103,7 @@
   html.lvC #stage#stage#stage .cl-note,html.lvC #stage#stage#stage .trustrow,html.lvC #stage#stage#stage #chatfoot{display:none!important}
   html.lvC #stage#stage#stage #chat{padding-right:0!important}
   /* chat */
-  html.lvC #stage#stage#stage .chathead .activity,html.lvC #stage#stage#stage .chathead .newcount{display:none}
+  html.lvC #stage#stage#stage .chathead .activity{display:none}
   #lcChatFoot{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #ffffff14;font:600 13px "Nunito",system-ui;color:#cbbfd2}
   #lcChatFoot .sp{flex:1}#lcChatFoot .toxbar{display:flex;align-items:center;gap:8px;margin:0}
   html.lvC #stage#stage#stage #chatlist{flex:1 1 auto;min-height:0}
@@ -466,6 +466,9 @@ html.lvC #stage#stage#stage .live{font:700 12px/1 "Rubik",system-ui!important;le
 
 /* chat: bigger head, no inner box, freer lines, one avatar size */
 html.lvC #stage#stage#stage .chathead{height:52px;padding:0 16px;gap:12px}
+#newcount{flex:none;order:1;margin-left:auto;padding:5px 9px;border:1px solid #775c83;border-radius:8px;background:#392946;color:#f7e4ff;font:700 13px/1.2 "Nunito",system-ui;white-space:nowrap;cursor:pointer}
+#newcount:hover{background:#513b5f}
+#newcount:focus-visible,#actBlinds.red-lesson{outline:2px solid var(--yellow);outline-offset:2px}
 html.lvC #stage#stage#stage .chathead b{font:600 21px "Nunito",system-ui!important;letter-spacing:0!important;text-transform:none!important}
 html.lvC #stage#stage#stage .chathead .i{width:24px;height:24px;color:var(--ui-text)!important;fill:none;stroke-width:1.6}
 html.lvC #stage#stage#stage .chat #chatlist{background:transparent!important;box-shadow:none!important;border:0!important;margin:4px 8px 0;padding:6px 4px}

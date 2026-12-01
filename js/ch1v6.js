@@ -21,7 +21,7 @@ Object.assign(STR.ru,{
   v6_t_ev:'Улика', v6_s_ev:'Кадр из квартиры сохранился в папке «Улики». Оставь его на всякий случай. Мие можно показать кадр с улицы — у окна.',
   v6_t_proof:'Он у окна', v6_s_proof:'Это кадр, которому она поверит. Открой его и покажи Мие.',
   v6_t_light:'У всех ламп один принцип', v6_s_light:'Включи «Яркий» и дождись, пока он отступит. Верни «Обычный», чтобы лампа остыла.',
-  v6_t_red:'Красные глаза', v6_s_red:'Таких свет не держит. Закрой жалюзи (B) или включи лай собаки (Z).',
+  v6_t_redBlinds:'Красные глаза', v6_s_redBlinds:'Красные глаза в окне — закрой жалюзи (B).',
   v6_t_call:'Личный звонок', v6_s_call:'Свет у двери держит его. «Колонка» (Z) уводит его на кухню — с каждым разом короче. Когда проём пуст: «К двери», потом «Выходи».',
   v6_ok:'Понятно', v6_t_leak:'Утечка',
   v6_chatWhere:{window:['ОН В ОКНЕ','окно!! окно','кто-то в окне стоит'],door:['в двери кто-то!!','ДВЕРЬ СЗАДИ','у двери стоит'],closet:['шкаф приоткрыт…','В ШКАФУ','шкаф!! там кто-то'],behind:['ЗА НЕЙ','СЗАДИ','мия обернись!!']},
@@ -55,7 +55,7 @@ Object.assign(STR.en,{
   v6_t_ev:'Evidence', v6_s_ev:'The shot from inside the flat went into the Evidence folder. Keep it just in case. You can show Mia a shot of him outside the window.',
   v6_t_proof:'He is at the window', v6_s_proof:'This is the shot she will believe. Open it and show it to Mia.',
   v6_t_light:'All lamps work the same way', v6_s_light:'Turn on BRIGHT until he backs away. Switch back to NORMAL to let the lamp cool.',
-  v6_t_red:'Red eyes', v6_s_red:'Light does not hold these. Close the blinds (B) or set off the dog bark (Z).',
+  v6_t_redBlinds:'Red eyes', v6_s_redBlinds:'Red eyes at the window — close the blinds (B).',
   v6_t_call:'Private call', v6_s_call:'The door light holds him. The Speaker (Z) lures him to the kitchen — shorter every time. When the doorway is empty: "To the door", then "Go out".',
   v6_ok:'Got it', v6_t_leak:'A leak',
   v6_chatWhere:{window:['HE\'S AT THE WINDOW','window!! window','someone at the window'],door:['someone in the door!!','DOOR BEHIND','standing at the door'],closet:['closet is open…','IN THE CLOSET','closet!! someone there'],behind:['BEHIND HER','BEHIND','mia turn around!!']},
@@ -229,7 +229,10 @@ function monTick(dt){
   v3Common(dt); if(!S.running) return; v5BehindTick(); v6GlimpseTick(dt); v6Faces();
   if(P.phase!=='boot'&&!P.banT){ const t=S.chat.find(m=>m.type==='troll'&&!m.banned); if(t){ P.banT=1; const el=list.querySelector(`[data-id="${t.id}"]`); later(()=>{ if(S&&S.running) v6Teach('ban',el); },600); } }
   if(P.phase==='boot'){ if(S.t>2.5){ mod2Say('monV5Peony',T('v5_peony')); v4Phase(P,'hello'); } return; }
-  if(P.phase==='hello'){ if(S.t-P.at>4&&!P.said){ P.said=true; mod2Say('monV5Hi',T('v5_hi')); } if(S.t-P.at>12){ v4Phase(P,'watch','N1'); P.next=S.t+2; P.catAt=S.t+rnd(25,35); } return; }
+  if(P.phase==='hello'){ if(S.t-P.at>4&&!P.said){ P.said=true; mod2Say('monV5Hi',T('v5_hi')); }
+    /* 01.12: tease of night 2 - the smart home kit arrived, tomorrow the mod gets the lights */
+    if(P.said&&!P.smart&&captionTimer<=0&&S.t-P.at>6.5){ P.smart=S.t; mod2Say('monV6Smart',T('v6_smartTease')); later(()=>{ if(S&&S.running) pushMsg('normal',genName(),T('v6_smartChat')); },1900); }
+    if(S.t-P.at>12&&((P.smart&&S.t-P.smart>4.5)||S.t-P.at>18)){ v4Phase(P,'watch','N1'); P.next=S.t+2; P.catAt=S.t+rnd(25,35); } return; }
   if(P.phase==='watch'){
     const ev=(PROG.ch1&&PROG.ch1.ev)||0;
     if(ev>=V6_N1GOAL){
@@ -294,7 +297,12 @@ function v6TueExtra(dt){ if(!S.running) return; v6GlimpseTick(dt); v6Faces(); co
       if(P.w2&&!P.door&&S.t-P.w2>4){ P.door=true; v6Look(); S.panic=Math.min(S.panic,80); W.miaSaw=true; STR.ru.wed_inSaw=STR.ru.v6_saw; STR.en.wed_inSaw=STR.en.v6_saw; v4Phase(P,'seen'); P.at=S.t-3.2; }
       return; }
     o(dt);
-    if(S.running&&P){ const st=S.st; if(['c','d'].includes(P.phase)&&st.red&&st.stage==='window'&&st.p>.2) v6Teach('red',()=>$('actBlinds')||$('lamp-window'));
+    if(S.running&&P){ const st=S.st;
+      if(['c','d'].includes(P.phase)&&st.red&&st.stage==='window'&&v6Teach('redBlinds',()=>$('actBlinds'))){
+        // The game clock is paused by the card. The approach stays in closing range for three seconds after it resumes.
+        st.redLessonUntil=S.t+3;
+        S.blinds.cd=0;
+      }
       const Q=W.priv; if(Q&&Q.phase==='play'&&!Q.v6t){ Q.v6t=true; later(()=>{ if(S&&S.running) v6Teach('call',()=>$('privChat')); },1200); } } }; }
 STR.ru.v4_redHow=''; STR.en.v4_redHow='';
 
@@ -426,8 +434,6 @@ Object.assign(STR.ru.v6_zone,{note:STR.ru.v6_noteZ}); Object.assign(STR.en.v6_zo
    that is the «Ты:» pill that covered Mia's first line. They are `you` now. */
 function wedCallLog(who,text){ const L=$('pcLog'); if(!L) return; const d=document.createElement('div'); d.className='pc-l '+(who==='mod'?'you':who);
   d.innerHTML=who==='sys'?esc(text):`<b>${esc(who==='mod'?T('wed_you'):T('wed_mia'))}:</b> ${esc(text)}`; L.appendChild(d); L.scrollTop=L.scrollHeight; }
-Object.assign(STR.ru,{v6_s_red:'Когда глаза красные, свет его не остановит. Закрой жалюзи (B) или спугни его лаем (Z).'});
-Object.assign(STR.en,{v6_s_red:'When his eyes go red, light won\'t stop him. Close the blinds (B) or scare him off with the bark (Z).'});
 
 Object.assign(STR.ru,{ v6_q1a:'Ты цела?', v6_r1a:'да. руки трясутся. соседка дала чай, я не могу его пить', v6_q1b:'Где он?', v6_r1b:'соседка смотрела в глазок. он вышел из моей квартиры и спустился по лестнице', v6_r1b2:'медленно. не торопясь. как будто у себя дома',
   v6_q2a:'Нет. Это не я', v6_r2a:'тогда кто-то сидел в твоём аккаунте. в моём чате. может, и в моей камере', v6_r2a2:'я сменю все пароли. и тебе советую',
@@ -809,13 +815,13 @@ Object.assign(STR.ru,{ wed_cmdGoSay:'к двери. жди моей команд
   keys:'1 окно · 2 шкаф · 3 дверь — Яркий/Обычный · R снимок · X бан · B жалюзи · Z лай/колонка · Esc пауза',
   v6_n1Count:'Снимки за ночь: {n}/{goal}', v6_evTotal:'Всего улик: {n}/{goal}',
   v6_s_photo:'Он у неё в квартире, а она не замечает. Жми «Снимок» (R), пока он в кадре. Цель этой ночи — пять снимков. Сохраняй кадры и дальше, а если найдёшь записку — сними и её. Вдруг пригодится. Перезарядка — 4 с.',
-  v6_s_red:'Красные глаза: свет не действует. Лай (Z) остановит его на 6 секунд. Закрой жалюзи (B), пока он далеко.',
+  v4_taskRedS:'Закрой жалюзи (B). Лай (Z) даст время.',
   v6_s_light:STR.ru.v6_s_light+' Одновременно ярко горит только одна лампа.' });
 Object.assign(STR.en,{ wed_cmdGoSay:'to the door. wait for my command',
   keys:'1 window · 2 closet · 3 door — BRIGHT/NORMAL · R snapshot · X ban · B blinds · Z bark/speaker · Esc pause',
   v6_n1Count:'Tonight’s snapshots: {n}/{goal}', v6_evTotal:'Total evidence: {n}/{goal}',
   v6_s_photo:'He is in her flat and she doesn\'t notice. Hit "Snapshot" (R) while he is on screen. Aim for five shots tonight. Keep saving shots on later nights, and if you find a note, photograph it too. It could come in handy. Snapshot cooldown: 4 s.',
-  v6_s_red:'Red eyes: light has no effect. Bark (Z) freezes him for 6 seconds. Close the blinds (B) early to end the approach.',
+  v4_taskRedS:'Close the blinds (B). Bark (Z) buys time.',
   v6_s_light:STR.en.v6_s_light+' Only one lamp can be BRIGHT at a time.',
   v5_taskN2:'Watch the window, closet and door; keep chat under control', v6_goalWin:'Keep him away from the window',
   v4_shop:'Reply from the "Peony" shop\n"The order was paid for through the NyanBun channel moderator\'s account. Note: deliver during the stream."' });
@@ -1086,3 +1092,9 @@ Object.assign(STR.ru,{v6_n1three:'три снимка, модер. продол�
 /* 29.11: each night its own music - night 2 thursday, night 3 againmonday (the author can swap them after listening in ?anim) */
 const V6_MUSIC={mon:'monday', tue:'thursday', wed:'againmonday'};
 addEventListener('load',()=>{ if(typeof trackName!=='function') return; const o=trackName; trackName=function(N){ const r=o(N); if(r==='sunday'||!N||!S||!v6Ch1()) return r; return (V6_MUSIC[N.key]&&hasTrack(V6_MUSIC[N.key]))?V6_MUSIC[N.key]:r; }; });
+
+/* 01.12: smart home tease (night 1) and payoff (night 2 opening) */
+Object.assign(STR.ru,{v6_smartTease:'кстати, мне сегодня привезли умный дом) завтра дам тебе доступ, будешь делать мне красивый свет',
+  v6_smartChat:'о, модер теперь диджей света', v6_smartOn:'умный дом подключила, как обещала. свет теперь на тебе, модер'});
+Object.assign(STR.en,{v6_smartTease:'oh, my smart home kit came today) tomorrow i\'ll give you access, you can do pretty lighting for me',
+  v6_smartChat:'lol mod is the light dj now', v6_smartOn:'i set up the smart home, like i promised. the lights are on you now, mod'});

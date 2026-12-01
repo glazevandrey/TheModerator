@@ -143,8 +143,9 @@ function tueTick(dt){
   v3Common(dt); if(!S.running) return; v5BehindTick();
   const st=S.st; if(['learn','play','play2'].includes(P.phase)) v4Resolve(P);
   if(P.phase==='boot'){ if(T2.cp){ v4Phase(P,'play','N2'); v5Press('n2Play'); v5N2Plan(P); return; }
-    if(S.t>2&&!P.open){ P.open=true; const d=v4Disc(); mod2Say('tueV5Open',T(d==='clip'?'v4_e2Clip':d==='truth'?'v4_e2Truth':d==='minimized'?'v4_e2Min':'v4_e2Def')); }
-    if(S.t>6){ v4Phase(P,'learn'); v5Press('n2Learn'); } return; }
+    if(S.t>1.2&&!P.smart){ P.smart=S.t; mod2Say('tueV6Smart',T('v6_smartOn')); }   /* 01.12: payoff of the night-1 tease, then her usual opening */
+    if(P.smart&&!P.open&&((S.t-P.smart>3.2&&captionTimer<=0)||S.t-P.smart>7)){ P.open=S.t; const d=v4Disc(); mod2Say('tueV5Open',T(d==='clip'?'v4_e2Clip':d==='truth'?'v4_e2Truth':d==='minimized'?'v4_e2Min':'v4_e2Def')); }
+    if(P.open&&S.t-P.open>4){ v4Phase(P,'learn'); v5Press('n2Learn'); } return; }
   if(P.phase==='learn'){ if(st.stage==='window'&&!P.h){ P.h=true; hintAt(T('v5_learn'),()=>$('lamp-window').querySelector('[data-m="BOOST"]')||$('lamp-window'),{ttl:10,now:true}); }
     if(P.n>=1){ hintClear(); v4Phase(P,'play','N2'); v5Press('n2Play',{routes:{B:1}}); P.doorFirst=true; v5N2Plan(P); } return; }
   if(P.phase==='play'){ if(P.doorFirst&&st.stage==='door'&&!P.dh){ P.dh=true; hintAt(T('v5_doorHow'),()=>$('lamp-door').querySelector('[data-m="BOOST"]')||$('lamp-door'),{ttl:8,now:true}); S.night=Object.assign({},S.night,{routes:{A:1,B:1}}); }

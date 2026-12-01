@@ -13,7 +13,7 @@ function pickRoute(){
   let r=Math.random()*sum, pick='A'; for(const k in w){ r-=w[k]; if(r<=0){ pick=k; break; } }
   h.push(pick); if(h.length>4) h.shift(); return pick; }
 function enterStage(stage,p){
-  const st=S.st; st.stage=stage; st.p=p; st.boostT=0; st.backed=false; st.lit=0;
+  const st=S.st; st.stage=stage; st.p=p; st.boostT=0; st.backed=false; st.lit=0; st.redLessonUntil=0;
   if(stage==='window'){ SFX.creak(); tip('first',T('tipFirst')); }
   if(stage==='door'){ SFX.door(); floaty(T('f_door')); }
   if(stage==='closet'){ SFX.door(); floaty(T('f_closet')); tip('closet',T('tipCloset')); }
@@ -84,6 +84,7 @@ function stalkerTick(dt){
     rate = {DEAD:.15,DIM:.11,STABLE:.055}[m] * base;
   }
   if(st.frozenT>0 && rate>0) rate=0;
+  if(red && st.stage==='window' && S.t<st.redLessonUntil) rate=0;
   if(st.stage==='window' && S.blinds.closed && rate>0) rate=0;   // waits behind the shut blinds
   if(S.mia.awayT>0 && st.stage==='behind' && rate>0) rate=0;
   if(st.frozenAt!=null && rate>0){ rate=.14; if(st.p>=st.frozenAt) rate=0; }

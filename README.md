@@ -31,7 +31,7 @@ Nothing is sent when the game runs locally. See `js/stats.js`.
 
 ## AI disclosure
 
-Development involved AI coding assistance, AI-generated character artwork and music, and synthesized vocal syllables.
+Development involved AI coding assistance, AI-generated character artwork and music, and an AI-generated voice for Mia's wordless mumbling (ElevenLabs).
 The room and interface use Canvas and CSS rendering.
 
 ## Sound credits

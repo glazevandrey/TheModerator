@@ -373,7 +373,7 @@ function v6CallFace(){ const Q=S.wed&&S.wed.priv; const onCall=(S.v6Ph||S.mia.ph
 { const o=wedMia; wedMia=function(k,t){ if(S) S.v6Talk=S.t+1.4+String(t||'').length*.03; return o(k,t); }; }
 { const o=v6Outro; v6Outro=function(g){ const w=$('dmWin'); if(w) w.hidden=true; if(S){ S.mia.phone=null; S.v6PF=null; } return o(g); }; }
 { const o=v6Audio; v6Audio=function(dt){ o(dt); if(!S||!S.running||!v6Ch1()) return; if(S.wed&&S.wed.priv||S.v6Ph||S.mia.phone) v6CallFace(); else S.v6PF=null; if(S.mia.awayT>0) return;
-    if(S.mia.exLv>=3||S.ch1Tense){ if(S.t>(S.v6BreathAt||0)){ S.v6BreathAt=S.t+rnd(3.2,4.4); v6Sp('v_breath',S.panic>90?.85:.6,0); } } }; }
+    if(S.mia.exLv>=3||S.ch1Tense){ if(S.t>(S.v6BreathAt||0)){ S.v6BreathAt=S.t+rnd(5.5,8);   /* 01.12: was 3.2-4.4 s - too many breaths */ v6Sp('v_breath',S.panic>90?.85:.6,0); } } }; }
 Object.assign(STR.ru,{ v6_cp:{
   seen:['ОН ТАМ','модер СВЕТ','вы видите?? вы это видите??','не моргайте','он смотрит в камеру','мия не оборачивайся','СВЕТИ','это не монтаж','у меня мурашки','он ближе чем в прошлый раз'],
   tense:['мия ты в порядке?','она реально напугана','это уже не смешно','давай закончим стрим','мия, закрой жалюзи','я боюсь за неё','у неё руки трясутся','кто-нибудь знает её город?','модер, сделай что-нибудь','я не могу это смотреть','это постановка? скажите что постановка','мия, позвони кому-нибудь'],
@@ -838,7 +838,7 @@ Object.assign(STR.en,{v6_cpPre:['he\'s at the window','mia, get away from the wi
     if(P.back!=null&&S.t-P.back>6&&!S.v6G&&!S.v6Note){ P.noteShown=true; v6NoteShow(); } }; }
 /* B3: evidence progress n/8 and the note in the task line of nights 2-3 and in the night summary */
 function v6EvTag(){ const n=Math.min((PROG.ch1&&PROG.ch1.ev)||0,V6_STRONG), nt=!!(PROG.ch1&&PROG.ch1.note);
-  return T('v6_evTotal',{n,goal:V6_STRONG})+' · '+(LANG==='ru'?'записка ':'note ')+(nt?'✓':'—'); }
+  return T('v6_evTotal',{n,goal:V6_STRONG})+(nt?' · '+(LANG==='ru'?'записка ':'note ')+'✓':''); }   /* 01.12 (playtest 3): «записка —» read as a bug; the note shows only once found */
 { const o=tueTask; tueTask=function(){ const r=o.apply(this,arguments); if(!r||!S||!v6Ch1()) return r; return {t:r.t, s:(r.s?r.s+' · ':'')+v6EvTag()}; }; }
 { const o=wedTask; wedTask=function(){ const r=o.apply(this,arguments); if(!r||!S||!v6Ch1()||(S.wed&&S.wed.priv)) return r; return {t:r.t, s:(r.s?r.s+' · ':'')+v6EvTag()}; }; }
 { const o=showEnd; showEnd=function(reason){ o.apply(this,arguments); if(!S||!v6Ch1()) return; const el=$('endWhisper'); if(!el) return;
@@ -1049,14 +1049,28 @@ addEventListener('load',()=>{ if(typeof mumSpeak!=='function'||typeof MUM==='und
   if(typeof miaVoMood==='function'){ const om=miaVoMood; miaVoMood=function(text,opt){ const m=om(text,opt); if(!S||!v6Ch1()) return m;
       const k=(typeof MV2!=='undefined'&&MV2.curKey)||'', f=S.mia&&S.mia.forceFace||'';
       if(/^(scared|panic|phone_scared)/.test(k)||/scared|panic/.test(f)||S.v6PhPhase==='scared'||
-         (S.night.key==='wed'&&(S.panic>=65||S.ch1Broken||(S.wed&&S.wed.priv)))) return 'scared';
+         (S.night.key==='wed'&&(S.panic>=V6VO.th.wedScared||S.ch1Broken||(S.wed&&S.wed.priv)))) return 'scared';
       if(opt&&opt.mood) return m;
-      if(m==='calm'||m==='warm'||m==='curious'){ if(/^(worried|surprised|turn)/.test(k)||S.ch1Tense||S.v6Ph||(S.panic||0)>=30) return 'uneasy'; }
+      if(m==='calm'||m==='warm'||m==='curious'){ if(/^(worried|surprised|turn)/.test(k)||S.ch1Tense||S.v6Ph||(S.panic||0)>=V6VO.th.uneasy) return 'uneasy'; }
       return m; }; }
-  const RATE={calm:1.08,warm:1.08,curious:1.08,soft:1.05,uneasy:1.0,scared:.91};
-  const o=mumSpeak; mumSpeak=function(str,opt,letters){ const mood=miaVoMood(str,opt||{}), r0=MUM.rate; MUM.rate=RATE[mood]||1.05;
-    if(mood==='scared'&&S&&S.t>(S.v6BreathVo||0)&&Math.random()<.6){ S.v6BreathVo=S.t+6; v6Sp('v_breath',.55,0); }
-    try{ return o.call(this,str,opt,letters); } finally{ MUM.rate=r0; } }; });
+  /* 01.12: the voice per mood is a table (V6VO, top of this block); the voice lab (index.html?voice) tunes it and saves to localStorage */
+  const o=mumSpeak; mumSpeak=function(str,opt,letters){ const mood=miaVoMood(str,opt||{}), P=V6VO.m[mood]||V6VO.m.calm, r0=MUM.rate, g0=MUM.gapMin, g1=MUM.gapMax;
+    MUM.rate=P.rate*(1+(Math.random()*2-1)*P.jit); MUM.gapMin=g0*P.gap; MUM.gapMax=g1*P.gap;
+    if(P.breath>0&&S&&S.t>(S.v6BreathVo||0)&&Math.random()<P.breath){ S.v6BreathVo=S.t+6; v6Sp('v_breath',.55,0); }
+    let r; try{ r=o.call(this,str,opt,letters); } finally{ MUM.rate=r0; MUM.gapMin=g0; MUM.gapMax=g1; }
+    try{ const L=MV.line; if(r&&L&&P.trem>0&&A.ctx){ const c=A.ctx, osc=c.createOscillator(), dg=c.createGain();   /* tremble: the line's gain wobbles */
+        osc.frequency.value=P.tremHz; dg.gain.value=P.trem*L.level*.5; osc.connect(dg).connect(L.g.gain); osc.start(L.start); osc.stop(L.end+.1); osc.onended=()=>{ try{ osc.disconnect(); dg.disconnect(); }catch(e){} }; } }catch(e){}
+    return r; }; });
+/* 01.12: Mia's voice per mood. rate = speed AND pitch of her recorded pieces; jit = random ± per line; trem = tremble depth (0..1), tremHz;
+   gap = pauses between pieces ×; breath = chance of a breath before a line. th: panic thresholds for «uneasy» / «scared» (night 3) and the base ones. */
+/* 01.12 b: new source (natural mumbled phrases, js/mia-mumble.js) - played near their own speed, small random pitch per line */
+const V6VO={ m:{ calm:{rate:1.0,jit:.03,trem:0,tremHz:6,gap:1,breath:0}, warm:{rate:1.02,jit:.03,trem:0,tremHz:6,gap:1,breath:0}, curious:{rate:1.02,jit:.03,trem:0,tremHz:6,gap:1,breath:0},
+  soft:{rate:.98,jit:.03,trem:0,tremHz:6,gap:1,breath:0}, uneasy:{rate:1.02,jit:.035,trem:0,tremHz:6,gap:1,breath:0}, scared:{rate:1.05,jit:.04,trem:0,tremHz:7,gap:1,breath:.3} },
+  th:{ uneasy:30, wedScared:65, tenseAt:40, scaredAt:75 } };
+const V6VO_DEF=JSON.parse(JSON.stringify(V6VO));
+function v6VoApply(){ if(typeof MIAV!=='undefined'){ MIAV.tenseAt=V6VO.th.tenseAt; MIAV.scaredAt=V6VO.th.scaredAt; } }
+try{ const sv=JSON.parse(localStorage.mod_voiceLab3||'null'); if(sv&&sv.m){ for(const k in sv.m) if(V6VO.m[k]) Object.assign(V6VO.m[k],sv.m[k]); if(sv.th) Object.assign(V6VO.th,sv.th); } }catch(e){}
+v6VoApply();
 /* 29.11 (author's playtest 2): the breathing on the line was hardly heard and came late. Now it starts right after her «hello?»,
    ×3 louder, she listens ~4 s, and the music is ducked by ~10 dB for the whole call. */
 v6Phone=function(key){ const d1=v6Sp('phone_ring',1,.2)||4.5; mod2Say(key+'Ph1',T('v6_ph1'));
@@ -1098,3 +1112,156 @@ Object.assign(STR.ru,{v6_smartTease:'кстати, мне сегодня при�
   v6_smartChat:'о, модер теперь диджей света', v6_smartOn:'умный дом подключила, как обещала. свет теперь на тебе, модер'});
 Object.assign(STR.en,{v6_smartTease:'oh, my smart home kit came today) tomorrow i\'ll give you access, you can do pretty lighting for me',
   v6_smartChat:'lol mod is the light dj now', v6_smartOn:'i set up the smart home, like i promised. the lights are on you now, mod'});
+/* 01.12 (playtest 3, jam/itch build): the story-end card promises more and asks for a review */
+Object.assign(STR.ru,{storyEndSub:'Это только первая глава. Дальше будет намного страшнее — продолжение уже в работе. Если поиграл, оставь отзыв или оценку на itch: это правда очень помогает.'});
+Object.assign(STR.en,{storyEndSub:'This is only Chapter 1. It gets much darker from here — the next chapter is in the works. If you played, please leave a comment or a rating on itch: it really helps.'});
+/* ================= 01.12 (author's playtest 3) =================
+   1 the hijack lasts 40 s (was 8): HE moderates - deletes trolls at once, twice a viewer who warns her, two lines,
+     then «ok, giving it back. just kidding)))». Deleted trolls never reach Mia, so the lock cannot lose the night.
+   2 the finale: he is bigger in the doorway (60-82 % of it, was 45-75 %).
+   3 the escape: after the FIRST speaker, if Mia heads for the door while he is in the kitchen, he comes back in ~1.8 s -
+     the speaker is needed a second time (the second time the kitchen holds him 6.5 s, ch1v5.js v5FTick). */
+Object.assign(STR.ru,{v6_hj2:'так-то лучше. никакого мусора в её чате', v6_hj3:'не пишите ей про полицию. она и так нервничает',
+  v6_hjRet:'ладно, возвращаю. я пошутил)))', v6_esc2:'шаги — он идёт обратно с кухни. колонка ещё раз (Z)'});
+Object.assign(STR.en,{v6_hj2:'better. no trash in her chat', v6_hj3:'don\'t tell her about the police. she\'s nervous enough',
+  v6_hjRet:'ok, giving it back. just kidding)))', v6_esc2:'steps - he is coming back from the kitchen. the speaker again (Z)'});
+const V6_HJ_LEN=40;
+function v6HjDel(v){ if(!v||v.banned) return; v.banned=true; v.read=true; v.st='read'; const el=list.querySelector(`[data-id="${v.id}"]`);
+  if(el){ el.classList.remove('sel'); el.classList.add('deleted','v6hj'); el.innerHTML=`<span class="t">${esc(T('v6_hjDel'))} · ${esc(v.user)}</span>`; } SFX.ban&&SFX.ban(); }
+function v6HjSay(k){ const h=pushMsg('stalker','Stranger_99',T(k)); if(h){ h.read=true; h.st='read'; h.noAct=true; const el=list.querySelector(`[data-id="${h.id}"]`); if(el) el.querySelectorAll('[data-px]').forEach(b=>b.remove()); } }
+{ const o=v6Hijack; v6Hijack=function(m){ const r=o.apply(this,arguments); if(S&&S.hj){ S.hj.end=S.t+V6_HJ_LEN; S.hj.at=S.t; S.hj.k={}; } return r; }; }
+{ const o=v6HjEnd; v6HjEnd=function(){ const H=S&&S.hj;
+    if(H&&H.k){ const W=S.wed, dt=S.t-H.at;
+      if(W&&W.priv) H.end=S.t;   /* the call started: the panel does not matter any more */
+      else {
+        const step=(id,t,fn)=>{ if(dt>=t&&!H.k[id]){ H.k[id]=1; fn(); } };
+        step('a',8,()=>v6HjSay('v6_hj2'));
+        step('b',13,()=>{ const re=/полиц|police|осторож|careful|беги|run|окн|window|двер|door|мия|mia/i; const n=[...S.chat].reverse().filter(x=>x.type==='normal'&&!x.banned&&!x.isMod); v6HjDel(n.find(x=>re.test(x.text||''))||n[0]); });
+        step('c',21,()=>v6HjSay('v6_hj3'));
+        step('d',27,()=>{ const n=[...S.chat].reverse().filter(x=>x.type==='normal'&&!x.banned&&!x.isMod); v6HjDel(n[0]); });
+        step('e',V6_HJ_LEN-3,()=>v6HjSay('v6_hjRet'));
+      } }
+    return o.apply(this,arguments); }; }
+/* trolls and spam during the hijack: he deletes them himself */
+{ const o=pushMsg; pushMsg=function(type){ const m=o.apply(this,arguments); if(m&&typeof v6HjOn==='function'&&v6HjOn()&&['troll','spam'].includes(type)) later(()=>v6HjDel(m),700); return m; }; }
+{ const o=wedPrivTick; wedPrivTick=function(P,W,dt){ const r=o.apply(this,arguments);
+    if(P&&S&&v6Ch1()&&P.phase==='play'){
+      if(typeof DV2!=='undefined'&&DV2.figH!=null){ const f=v6FinP(S.st); DV2.figH=.60+.22*f; }   /* 2: bigger in the doorway */
+      if(!P.esc2&&P.man==='kitchen'&&(W.bark||0)<2&&(P.mia==='toDoor'||P.mia==='atDoor')){ P.esc2=true; if(P.manT>1.8) P.manT=1.8; if(S.sh&&S.sh.dog>3.5) S.sh.dog=3.5; P.lastCd=S.sh?S.sh.dog||0:0; later(()=>{ if(S&&S.running) wedCallLog('sys',T('v6_esc2')); },300); }   /* 3 */
+    }
+    return r; }; }
+/* ================= 01.12 b: Mia's voice = natural mumbled PHRASES, not glued syllables (author) =================
+   Source: one ElevenLabs v3 «mumbling unintelligibly» recording per mood (js/mia-mumble.js), cut only at real pauses (>= 250 ms).
+   A line plays ONE continuous stretch of a phrase: from its start or from a random point inside it, as long as the line needs,
+   with a soft fade in / out (no hard jumps); a second phrase joins with a crossfade only when the line is longer than the phrase.
+   Small random pitch/speed (V6VO jit) and volume (±10 %) per line. The «closed mouth» chain on the voice bus muffles the highs.
+   Until the phrases are decoded she says nothing (the old syllable synth never speaks). The speed/tremble table is V6VO above. */
+mumSpeak=function(str,opt,letters){ const ctx=A.ctx; if(!ctx||!MUMS.ready) return false;
+  const mood=MUM.moodMap[miaVoMood(str,opt)]||'calm'; let pool=[]; for(const f of MUMS.files) if(f.m===mood) for(const [s,e] of f.p) pool.push({f,s,e,dur:e-s});
+  if(!pool.length){ for(const f of MUMS.files) if(f.m==='calm') for(const [s,e] of f.p) pool.push({f,s,e,dur:e-s}); } if(!pool.length) return false;
+  { const src=V6VO.src||'en', ps=p=>v6Pseudo(p.f.n);   /* 01.12 i: which recordings (V6VO.src) */
+    if(src==='pseudo'){ let pk=pool.filter(ps); if(!pk.length){ const alt={warm:'calm',soft:'calm',phone:'uneasy',panic:'scared'}[mood]||'calm'; for(const f of MUMS.files) if(f.m===alt&&v6Pseudo(f.n)) for(const [s,e] of f.p) pk.push({f,s,e,dur:e-s}); } if(pk.length) pool=pk; }   /* only the made-up words: a mood without them borrows the nearest one */
+    else if(src==='en'){ const pk=pool.filter(p=>!ps(p)); if(pk.length) pool=pk; } }
+  miaStop(.035); opt=opt||{};
+  const rate=MUM.rate, L=V6VO.len, target=Math.max(.6,Math.min(L.max,L.base+letters*L.perChar)), vol=1+(Math.random()*2-1)*.1;   /* 01.12 f: lengths from V6VO.len (voice lab) */
+  const line={g:ctx.createGain(),srcs:[],level:(opt.quiet?MUM.quiet:1)*vol,state:S,night:!!(S&&S.running),profile:'mumble',mood,filter:null,nodes:[],caption:opt.caption}; line.g.gain.value=line.level;
+  if(mood==='phone'){ const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=480; hp.Q.value=.9; line.g.connect(hp).connect(A.voice); line.nodes.push(hp); }   /* her voice through the phone: no lows */
+  else line.g.connect(A.voice);
+  /* a short «hm?» before some questions */
+  if(mood==='curious'&&Math.random()<.25&&typeof MUMR!=='undefined'&&MUMR.buf.hm_01&&!(MV.reaction&&ctx.currentTime<MV.reaction.end)){ MUMR.map.mia_hm='hm_01'; try{ miaReaction('mia_hm',.9); }catch(e){} }
+  const recent=MV.mumRecent||(MV.mumRecent=[]);   /* the last pieces she used: not again soon */
+  const start=Math.max(ctx.currentTime+.025,MV.busy); let t=start, left=target, guard=0, last='';
+  while(left>.25&&guard++<8){
+    const fresh=pool.filter(p=>!recent.includes(p.f.n+p.s)), base=fresh.length?fresh:pool, fit=base.filter(p=>p.dur/rate>=Math.min(left,2,L.chunk)*.8), cand=fit.length?fit:base;
+    const P=cand[(Math.random()*cand.length)|0]; last=P.f.n+P.s; recent.push(last); if(recent.length>Math.max(2,Math.floor(pool.length*.6))) recent.shift();
+    let srcLen=Math.min(P.dur,left*rate*1.05,L.chunk*rate);   /* a piece never longer than L.chunk: a long line = several pieces from different places */ const fromStart=Math.random()<.45||P.dur-srcLen<.3; let off=fromStart?P.s:P.s+Math.random()*(P.dur-srcLen);
+    /* 01.12 e: start and end snap to the nearest gap between words in the recording - no half-word tail at the end */
+    const dips=v6Dips(P.f); let atDip=false;
+    if(!fromStart){ const d=v6Near(dips,off,off-.4,off+.25,P.s,P.e-.5); if(d!=null) off=d; }
+    { const E=off+srcLen, d=v6Near(dips,E,E-.35,Math.min(E+.5,off+L.chunk*rate+.12),off+Math.min(.4,srcLen*.6),P.e); if(d!=null){ srcLen=d-off; atDip=true; } else srcLen=Math.min(srcLen,P.e-off); }
+    const dur=srcLen/rate, endsNatural=atDip||off+srcLen>=P.e-.02, fi=fromStart?.02:.05, fo=endsNatural?.05:V6VO.bus.fade, x=t>start?.08:0;   /* x: crossfade with the previous phrase */
+    const src=ctx.createBufferSource(), g=ctx.createGain(), G=P.f.g; src.buffer=P.f.buf; src.playbackRate.value=rate;
+    const t0=t-x; g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(G,t0+fi); g.gain.setValueAtTime(G,Math.max(t0+fi,t0+dur-fo)); g.gain.linearRampToValueAtTime(0,t0+dur);
+    src.connect(g).connect(line.g); src.start(t0,off); src.stop(t0+dur+.03); line.srcs.push(src); src.onended=()=>{ try{ src.disconnect(); g.disconnect(); }catch(e){} };
+    if(typeof MOUTH!=='undefined'){ for(let u=t0+.03;u<t0+dur-.05;u+=.14) MOUTH.segs.push([u,Math.min(u+.09,t0+dur)]); if(MOUTH.segs.length>100) MOUTH.segs.splice(0,MOUTH.segs.length-100); MOUTH.last=t0; }
+    t=t0+dur; left-=dur; }
+  MV.mumLast=last; line.start=start; line.end=t; line.pieces=guard; MV.line=line; return true; };
+/* 01.12 c: two more moods with their own recordings - soft (quiet / tired lines) and phone (her calls: night 2 «hello?», the night-3 call) */
+MUM.moodMap.soft='soft'; MUM.moodMap.phone='phone';
+V6VO.m.phone=Object.assign({rate:1.0,jit:.03,trem:0,tremHz:6,gap:1,breath:0},V6VO.m.phone||{}); V6VO_DEF.m.phone={rate:1.0,jit:.03,trem:0,tremHz:6,gap:1,breath:0};
+try{ const sv=JSON.parse(localStorage.mod_voiceLab3||'null'); if(sv&&sv.m&&sv.m.phone) Object.assign(V6VO.m.phone,sv.m.phone); }catch(e){}
+addEventListener('load',()=>{ if(typeof miaVoMood!=='function') return; const om=miaVoMood;
+  miaVoMood=function(text,opt){ const m=om(text,opt); if(!S||(opt&&opt.mood)) return m;
+    const W=S.wed, call=S.v6Ph||(W&&W.priv&&['brief','play'].includes(W.priv.phase)&&W.priv.mia!=='out');
+    if(call&&typeof MUMS!=='undefined'&&MUMS.files.some(f=>f.m==='phone')) return 'phone';
+    if((m==='calm'||m==='warm')&&/устал|сонн|спать|пораньше|tired|sleepy|early/i.test(String(text||''))) return 'soft';
+    return m; };
+  if(typeof miaHasTake==='function'){ const oh=miaHasTake; miaHasTake=function(key,mood){ return mood==='phone'||mood==='soft'?false:oh.apply(this,arguments); }; } });
+/* no syllable synth while the phrases are still decoding: a line simply stays silent (the caption still shows) */
+{ const o=miaSpeak; miaSpeak=function(text,opt){ opt=opt||{};
+    if(MIA_VOICE&&A.ctx&&!A.muted&&typeof MUMS!=='undefined'&&!MUMS.ready&&!miaHasTake(opt.key,miaVoMood(text,opt))){ mumLoad(); return; }
+    return o.apply(this,arguments); }; }
+/* ================= 01.12 d (author): the open-mouth SCREAM is an event, not a state =================
+   Before: panic > 85 % kept the «panic» face (mouth open, screaming) on for as long as the panic stayed high - she «screamed» forever.
+   Now: crossing into that zone = a short scream (V6VO.th.screamSec, ~1.6 s), then the «anxious» face (afraid, mouth shut);
+   the next scream no sooner than V6VO.th.screamGap (~15 s). A scripted scream face (forceFace 'panic') is cut to 2 s.
+   Her voice: the hardest take (panic_10, «go away… I'm begging you») only at panic >= V6VO.th.panic (92) or during a scream. */
+V6VO.th.panic??=92; V6VO.th.screamSec??=1.6; V6VO.th.screamGap??=15;
+Object.assign(V6VO_DEF.th,{panic:92,screamSec:1.6,screamGap:15});
+MUM.moodMap.panic='panic'; V6VO.m.panic=Object.assign({rate:1.0,jit:.03,trem:0,tremHz:7,gap:1,breath:0},V6VO.m.panic||{}); V6VO_DEF.m.panic={rate:1.0,jit:.03,trem:0,tremHz:7,gap:1,breath:0};
+try{ const sv=JSON.parse(localStorage.mod_voiceLab3||'null'); if(sv&&sv.m&&sv.m.panic) Object.assign(V6VO.m.panic,sv.m.panic); if(sv&&sv.th) for(const k of ['panic','screamSec','screamGap']) if(sv.th[k]!=null) V6VO.th[k]=sv.th[k]; }catch(e){}
+function v6Screaming(){ return !!(S&&S.mia&&S.t<(S.mia.screamUntil||0)); }
+{ const o=miaExpr; miaExpr=function(){ let r=o(); if(!S||!S.mia) return r; const m=S.mia;
+    if(m.forceFace==='panic'&&S.t<(m.forceFaceUntil||0)){   /* a scripted scream: at most 2 s */
+      if(m.scrF!==m.forceFaceUntil){ m.scrF=m.forceFaceUntil; m.scrFAt=S.t; m.screamUntil=S.t+2; m.screamNext=S.t+V6VO.th.screamGap; }
+      if(S.t-m.scrFAt>2){ m.forceFaceUntil=S.t; r=IMG.mia_anxious||(typeof MV2!=='undefined'&&MV2.set.anxious)?'anxious':'scared'; } return r; }
+    if(r!=='panic') return r;
+    if(S.t<(m.screamUntil||0)) return 'panic';
+    if(S.t>=(m.screamNext||0)){ m.screamUntil=S.t+V6VO.th.screamSec; m.screamNext=S.t+V6VO.th.screamGap; return 'panic'; }
+    return 'anxious'; }; }
+addEventListener('load',()=>{ if(typeof miaVoMood!=='function') return; const om=miaVoMood;
+  miaVoMood=function(text,opt){ const m=om(text,opt); if(!S||(opt&&opt.mood)||m==='phone') return m;
+    if((m==='scared'||m==='uneasy')&&(S.panic>=V6VO.th.panic||S.t<(S.mia.screamUntil||0)+2.5)&&typeof MUMS!=='undefined'&&MUMS.files.some(f=>f.m==='panic')) return 'panic';
+    return m; };
+  if(typeof miaHasTake==='function'){ const oh=miaHasTake; miaHasTake=function(key,mood){ return mood==='panic'?false:oh.apply(this,arguments); }; } });
+/* ================= 01.12 e (author): the «in a jar» sound is tunable, one setting for all moods; cleaner line ends =================
+   V6VO.bus: lp = the muffle cutoff (Hz), stages = how many lowpass filters in a row (1-3: steeper = more «jar»), hp = lows cut below (Hz),
+   eqg = body at 360 Hz (dB), dry = how much clean voice is mixed in around the filters (0-1), fade = fade-out when a line is cut mid-phrase (s).
+   Defaults = the sound before (960 Hz ×3, 240 Hz, -3 dB, no dry). The voice lab (index.html?voice) tunes it live and saves it.
+   v6Dips: quiet gaps between words in each recording (10 ms frames below ~22 % of its median voiced level) - lines start/end there. */
+V6VO.bus=Object.assign({lp:1330,stages:1,hp:240,eqg:-7,dry:.03,fade:.12},V6VO.bus||{}); V6VO_DEF.bus={lp:1330,stages:1,hp:240,eqg:-7,dry:.03,fade:.12};
+try{ const sv=JSON.parse(localStorage.mod_voiceLab3||'null'); if(sv&&sv.bus) Object.assign(V6VO.bus,sv.bus); }catch(e){}
+function v6Dips(f){ if(f.dips) return f.dips; const out=[]; try{ const b=f.buf, x=b.getChannelData(0), sr=b.sampleRate, hop=Math.round(sr*.01), e=[];
+    for(let i=0;i+hop<=x.length;i+=hop){ let s=0; for(let j=i;j<i+hop;j++) s+=x[j]*x[j]; e.push(Math.sqrt(s/hop)); }
+    const mx=Math.max(...e), thr=mx*Math.pow(10,-38/20), v=e.filter(a=>a>thr).sort((a,b)=>a-b), med=v.length?v[v.length>>1]:mx, lo=med*.22;
+    let run=0; for(let i=0;i<=e.length;i++){ if(i<e.length&&e[i]<lo) run++; else { if(run>=3) out.push((i-run/2)*.01); run=0; } } }catch(err){}
+  return f.dips=out; }
+function v6Near(arr,t,lo,hi,minT,maxT){ const a=Math.max(lo,minT), b=Math.min(hi,maxT); let best=null; for(const d of arr) if(d>=a&&d<=b&&(best==null||Math.abs(d-t)<Math.abs(best-t))) best=d; return best; }
+miaBus=function(){ if(!A.ctx) return null; if(A.voice&&A.voiceVol) return A.voice; const c=A.ctx, B=A.vb={lps:[]};
+  A.voice=c.createGain(); A.voice.gain.value=1; let tail=A.voice; const add=n=>{ tail.connect(n); tail=n; };
+  B.hp=c.createBiquadFilter(); B.hp.type='highpass'; B.hp.Q.value=.7; add(B.hp);
+  for(let i=0;i<3;i++){ const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=.7; add(lp); B.lps.push(lp); }
+  B.eq=c.createBiquadFilter(); B.eq.type='peaking'; B.eq.frequency.value=MUM.eqf; B.eq.Q.value=1; add(B.eq);
+  const comp=c.createDynamicsCompressor(); comp.threshold.value=MUM.cth; comp.ratio.value=MUM.cra; comp.attack.value=.001; comp.release.value=.08; add(comp);
+  B.dry=c.createGain(); B.dry.gain.value=0; A.voice.connect(B.dry); B.dry.connect(comp);   /* clean voice around the filters */
+  const og=c.createGain(); og.gain.value=MUM.gain; add(og);
+  const lim=c.createWaveShaper(); lim.curve=mumCurve(); lim.oversample='4x'; add(lim);
+  const pg=c.createGain(); pg.gain.value=MUM.post; add(pg);
+  A.voiceVol=c.createGain(); A.voiceVol.gain.value=.7*volOf('voice'); add(A.voiceVol);
+  A.voiceDuck=c.createGain(); A.voiceDuck.gain.value=1; add(A.voiceDuck); A.voiceDuck.connect(A.out); v6BusApply(); return A.voice; };
+function v6BusApply(){ const B=A&&A.vb, P=V6VO.bus; if(!B||!A.ctx) return; const t=A.ctx.currentTime, set=(prm,v)=>{ try{ prm.setTargetAtTime(v,t,.02); }catch(e){ prm.value=v; } };
+  set(B.hp.frequency,P.hp); B.lps.forEach((lp,i)=>set(lp.frequency,i<Math.round(P.stages)?P.lp:20000)); set(B.eq.gain,P.eqg); set(B.dry.gain,P.dry*.6); }
+{ const o=v6VoApply; v6VoApply=function(){ o(); v6BusApply(); }; }
+/* 01.12 f: how long she mumbles. base + perChar × letters of the subtitle, max = the cap; chunk = the longest continuous piece
+   (shorter = whole phrases never come through, a long line becomes several pieces from different places with crossfades). Defaults = as before. */
+V6VO.len=Object.assign({base:.75,perChar:.05,max:3.2,chunk:2.5},V6VO.len||{}); V6VO_DEF.len={base:.75,perChar:.05,max:3.2,chunk:2.5};
+try{ const sv=JSON.parse(localStorage.mod_voiceLab3||'null'); if(sv&&sv.len) Object.assign(V6VO.len,sv.len); }catch(e){}
+/* 01.12 m (author's final voice-lab choice = defaults): «jar» 1 stage @1330 Hz, body -7 dB, 3 % clean voice; line base 0.75 s, pieces ≤ 2.5 s. Lab key mod_voiceLab3 */
+/* 01.12 i: a test set of «pseudo-English» recordings (made-up words with English rhythm: calm/curious/uneasy/scared _21, MIA_MUMBLE set:'pseudo').
+   V6VO.src: 'en' = the English mumble (default, as before), 'pseudo' = the made-up words (moods without them fall back to English), 'mix' = both. */
+V6VO.src='pseudo'; V6VO_DEF.src='pseudo';   /* 01.12 j (author): only the made-up words for now; back to the English mumble: 'en' here */
+const V6_PSEUDO=new Set(typeof MIA_MUMBLE!=='undefined'?MIA_MUMBLE.files.filter(f=>f.set==='pseudo').map(f=>f.n):[]);
+function v6Pseudo(n){ return V6_PSEUDO.has(n); }
+/* 01.12 l: while the voice is the made-up words (V6VO.src 'pseudo'), the old pre-recorded whole lines (js/mia-lines.js: m_hello) are off too -
+   her greeting is mumbled from the same new recordings as everything else */
+addEventListener('load',()=>{ if(typeof miaHasTake!=='function') return; const o=miaHasTake; miaHasTake=function(){ return V6VO.src==='pseudo'?false:o.apply(this,arguments); }; });

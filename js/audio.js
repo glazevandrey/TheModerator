@@ -3,7 +3,7 @@
 const A={ctx:null,master:null,out:null,mus:null,muted:false,noise:null,static:null};
 /* volume sliders (0..1), saved in PROG.vol; mute (menu toggle) sits on A.out above both */
 /* defaults for a new player (11.11): sounds 70%, music 100% */
-const VOL_DEF={mus:1,sfx:.7};
+const VOL_DEF={mus:.7,sfx:.65};   /* 01.12 (author): player defaults music 70 %, sounds 65 % (voice 40 % - miavoice.js) */
 function volOf(k){ const v=PROG&&PROG.vol&&PROG.vol[k]; return typeof v==='number'?clamp(v,0,1):VOL_DEF[k]; }
 function applyVol(){ MUS.on=volOf('mus')>0; if(!A.ctx) return; const t=A.ctx.currentTime; A.master.gain.setTargetAtTime(.7*volOf('sfx'),t,.03); A.mus.gain.setTargetAtTime(.7*volOf('mus'),t,.03); A.out.gain.value=A.muted?0:1; MUS.on=volOf('mus')>0; }
 function audioInit(){

@@ -17,7 +17,7 @@ const MIAV={
  danger:/creak|thud|door|step|knock|glass|ring|glitch|slam|bang|near|scream/,
  react:/^(m_|v_|mia_scream)/
 };
-const VOL_VOICE_DEF=.8;
+const VOL_VOICE_DEF=.4;   /* 01.12 (author): Mia's voice 40 % by default */
 if(typeof VOL_DEF!=='undefined'&&VOL_DEF.voice==null)VOL_DEF.voice=VOL_VOICE_DEF;
 const MV={line:null,busy:0,duckN:0,last:[],bank:null,context:null,reaction:null};
 function miaBus(){

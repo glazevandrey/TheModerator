@@ -232,12 +232,12 @@ function monTick(dt){
   if(P.phase==='hello'){ if(S.t-P.at>4&&!P.said){ P.said=true; mod2Say('monV5Hi',T('v5_hi')); }
     /* 01.12: tease of night 2 - the smart home kit arrived, tomorrow the mod gets the lights */
     if(P.said&&!P.smart&&captionTimer<=0&&S.t-P.at>6.5){ P.smart=S.t; mod2Say('monV6Smart',T('v6_smartTease')); later(()=>{ if(S&&S.running) pushMsg('normal',genName(),T('v6_smartChat')); },1900); }
-    if(S.t-P.at>12&&((P.smart&&S.t-P.smart>4.5)||S.t-P.at>18)){ v4Phase(P,'watch','N1'); P.next=S.t+2; P.catAt=S.t+rnd(25,35); } return; }
+    if(S.t-P.at>12&&((P.smart&&S.t-P.smart>4.5&&captionTimer<=0)||S.t-P.at>18)){   /* 01.12 (QA, Codex): at low FPS the tease caption was cut by the peony reaction */ v4Phase(P,'watch','N1'); P.next=S.t+2; P.catAt=S.t+rnd(25,35); } return; }
   if(P.phase==='watch'){
     const ev=(PROG.ch1&&PROG.ch1.ev)||0;
     if(ev>=V6_N1GOAL){
       P.goalAt ??= S.t;
-      if(!S.v6G&&!S.v6LeaveMon&&S.t-P.goalAt>=2.6&&captionTimer<=0) v4Phase(P,'bye');
+      if(!S.v6G&&!S.v6LeaveMon&&S.t-P.goalAt>=2.6&&captionTimer<=0&&!(S.v6TurnAt>S.t)) v4Phase(P,'bye');   /* 01.12 (QA): the goodbye waits for her turn + «там никого» */
       return;
     }
     if(!S.v6G&&!S.v6LeaveMon&&S.t>P.next){
@@ -247,7 +247,7 @@ function monTick(dt){
       const esc=1-.08*Math.min(ev,4), cut=s.startsWith('cut:'), z=cut?s.slice(4):s, dur=P.k===1?3:(z==='behind'?1.6:z==='window'?1.8:1.6)*esc;   /* 28.11: 1.1-1.3 → 1.6-1.8 s; 29.11: each counted shot makes him quicker (to ~1.2 s) */
       const G=v6Glimpse(z,dur,{cut}); P.next=S.t+(cut?2.3:0)+dur+rnd(6,9);   /* the gaps stay 6-9 s: a perfect run is ~75 s, a real one longer */
       if(P.k===1) later(()=>{ if(S&&S.v6G===G&&G.vis) v6Teach('photo',v6FeedBox(V6_BOX.closet)); },600);
-      if(z==='behind'&&!cut) later(()=>{ if(!S||!S.running) return; for(let i=0;i<3;i++) later(()=>{ if(S&&S.running) pushMsg('normal',genName(),pick(T('v6_turnChat'))); },i*350);
+      if(z==='behind'&&!cut) S.v6TurnAt=S.t+5, later(()=>{ if(!S||!S.running) return; for(let i=0;i<3;i++) later(()=>{ if(S&&S.running) pushMsg('normal',genName(),pick(T('v6_turnChat'))); },i*350);
         later(()=>{ if(S&&S.running&&!S.v6G) v6Turn(()=>{ if(S&&S.running) mod2Say('monV6Turn',T('v6_turnLine')); }); },1500); },700); }
     if(!S.v6Cat&&!S.v6G&&S.t>P.catAt){ S.v6Cat={end:S.t+3}; P.catAt=S.t+rnd(30,45); later(()=>{ if(S&&S.running) pushMsg('normal',genName(),LANG==='ru'?'что-то в окне??':'something in the window??'); },600); }
     if(S.v6Cat&&S.t>S.v6Cat.end) S.v6Cat=null;
